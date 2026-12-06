@@ -171,6 +171,13 @@ test('daily check: reads stores, uses the fallback, saves, alerts once', async (
   assert.equal(net.sent.ntfy.length, 1);
 });
 
+test('daily check: accepts an app address without https://', async () => {
+  const env = fakeEnv();
+  const net = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
+  const { ok } = await run({ env: { ...SETTINGS, APP_URL: 'app.test' }, fetchFn: net.fetchFn, sources: SOURCES, ...quiet });
+  assert.equal(ok, true);
+});
+
 test('daily check: empty list skips matching but still saves the acties', async () => {
   const env = fakeEnv();
   const net = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });

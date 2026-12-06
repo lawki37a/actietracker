@@ -182,7 +182,8 @@ async function readStore(key, source, { gemini, fetchFn, today, log }) {
 
 export async function run({ env = process.env, fetchFn = fetch, sleep = realSleep, log = console.log, sources, now = new Date() } = {}) {
   const report = { ranAt: now.toISOString(), stores: {}, matching: null, saved: false, notified: false };
-  const appUrl = (env.APP_URL || '').trim().replace(/\/+$/, '');
+  let appUrl = (env.APP_URL || '').trim().replace(/\/+$/, '');
+  if (appUrl && !/^https?:\/\//i.test(appUrl)) appUrl = 'https://' + appUrl;
   const missing = ['APP_URL', 'APP_PASSCODE', 'GEMINI_API_KEY'].filter((k) => !(env[k] || '').trim());
   if (missing.length) {
     report.error = `Missing settings: ${missing.join(', ')}`;
