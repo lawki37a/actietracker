@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-06T18:04:29.740Z",
+  "ranAt": "2026-12-06T18:14:06.558Z",
   "stores": {
     "ah": {
       "ok": false,
@@ -16,18 +16,26 @@
         {
           "url": "https://www.folderz.nl/winkels/albert-heijn/folders-aanbiedingen",
           "status": 202,
-          "chars": 0
+          "chars": 0,
+          "peek": {
+            "start": "",
+            "nearFirstPrice": ""
+          }
         }
       ]
     },
     "dirk": {
       "ok": true,
-      "count": 118,
+      "count": 120,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 16116
+          "chars": 16116,
+          "peek": {
+            "start": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nSinterklaas\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\ndi\n8 december\nAanbiedingen tot en met dinsdag\nAanbiedingen t/m di\nAanbiedingen vanaf woensdag\nVanaf wo\nvanaf\nwo\n9 december\nAardappelen, groente & fruit\nVlees & vis\nBrood, beleg & koek\nZuivel & kaas\nDranken, sap, koffie & thee\nVoorraadkast\nMaaltijden, salades & tapas\nDiepvries\nKind & drogisterij\nHuishoud & huisdieren\nSnacks & snoep\nKanskoopjes\nAardappelen, groente & fruit\nFoto van Hak groente of appelmoes\nAanbiedingsprijs STUNTPRIJS\nvan 1.85\n- 2.85\n89\nHak groente of appelmoes\nPot 330 - 370 gram.\nFoto van 1 de Beste Bami nasi groente\nNUTRI-SCORE A = GROEN 1 DE BESTE (VERSIE 2018)\nAanbiedingsprijs van 1.65\n1\n49\n1 de Beste Bami nasi groente\n450 g\nFoto van Oranje pompoen Holland\nAanbiedingsprijs HERFSTSTUNT\nvan 1.99\n99\nOranje pompoen Holland\nPer stuk\nFoto van Kakifruit\nAanbiedingsprijs 1 KILO\nvan 2.99\n2\n69\nKakifruit\n1 kg\nFoto van 1 de Beste Perssinaasappelen verpakt\n1 DE BESTE (VERSIE 2018)\nAanbiedingsprijs 2 KILO\nvan 2.33\n2\n29\n1 de Beste Perssinaasappelen verpakt\n2 kg\nFoto van 1 de Beste Ananas geschild\nNUTRI-SCORE A = GROEN 1 DE BESTE (VERSIE 2018)\nAanb",
+            "nearFirstPrice": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nSinterklaas\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\ndi\n8 december\nAanbiedingen tot en met dinsdag\nAanbiedingen t/m di\nAanbiedingen vanaf woensdag\nVanaf wo\nvanaf\nwo\n9 december\nAardappelen, groente & fruit\nVlees & vis\nBrood, beleg & koek\nZuivel & kaas\nDranken, sap, koffie & thee\nVoorraadkast\nMaaltijden, salades & tapas\nDiepvries\nKind & drogisterij\nHuishoud & huisdieren\nSnacks & snoep\nKanskoopjes\nAardappelen, groente & fruit\nFoto van Hak groente of appelmoes\nAanbiedingsprijs STUNTPRIJS\nvan 1.85\n- 2.85\n89\nHak groente of appelmoes\nPot 330 - 370 gram.\nFoto van 1 de Beste Bami nasi groente\nNUTRI-SCORE A = GROEN 1 DE BESTE (VERSIE 2018)\nAanbiedingsprijs van 1.65\n1\n49\n1 de Beste Bami nasi groente\n450 g\nFoto van Oranje pompoen Holland\nAanbiedingsprijs HERFSTSTUNT\nvan 1.99\n99\nOranje pompoen Holland\nPer stuk\nFoto van Kakifruit\nAanbiedingsprijs 1 KILO\nvan 2.99\n2\n69\nKakifruit\n1 kg\nFoto van 1 de Beste Perssinaasappelen verpakt\n1 DE BESTE (VERSIE 2018)\nAanbiedingsprijs 2 KILO\nvan 2.33\n2\n29\n1 de Beste Perssinaasappelen verpakt\n2 kg\nFoto van 1 de Beste Ananas geschild\nNUTRI-SCORE A = GROEN 1 DE BESTE (VERSIE 2018)\nAanb"
+          }
         }
       ],
       "source": "www.dirk.nl"
@@ -39,14 +47,23 @@
         {
           "url": "https://www.vomar.nl/aanbiedingen",
           "status": 200,
-          "chars": 250983
+          "chars": 250983,
+          "peek": {
+            "start": "Vomar Supermarkten\nFolders\nAssortiment\nWinkels\nSparen\nKIK-kaart\nKIK-kaart\nPincode vergeten\nPersoonlijk KIK-account\nWerken bij\nDe beste aanbiedingen van Nederland\nJe betaalt bij Vomar altijd een lage prijs voor al je boodschappen. Benieuwd naar de aanbiedingen van deze week? Bekijk onze actiefolder hieronder.\nDagknallers!\nDagknallers!\nÉlke dag van de week een vaste aanbieding voor een spotprijs. Alle scherpe dagacties komen elke week op dezelfde dag weer terug.\nBekijk onze dagknallers!\nMail icon Schrijf je in voor de Vomar nieuwsbrief\nAlgemeen\nOver Vomar\nNieuws\nWerken bij Vomar\nWinkels\nWinkelzoeker\nActies\nFolders en aanbiedingen\nGarantie Leifheit\nGarantie Tefal\nFolder niet ontvangen?\nService\nKlantenservice\nKlant is Koning-kaart\nVeelgestelde vragen\nInschrijven nieuwsbrief\nPrivacy- en Cookiebeleid\nCookie-instellingen\nPrijs- en tekstwijzigingen onder voorbehoud. Aanbiedingen op deze\nwebsite zijn niet bestemd voor grootverbruikers en/of\nwederverkopers.\n\nEMBEDDED PAGE DATA:\nwindow.__NUXT__=(function(a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z,_,$,aa,ab,ac,ad,ae,af,ag,ah,ai,aj,ak,al,am,an,ao,ap,aq,ar,as,at,au,av,aw,ax,ay,az,aA,aB,aC,aD,aE,aF,aG,aH,aI,aJ,aK,aL,aM,aN,aO,aP,aQ,aR,aS,aT,aU,aV,aW,aX,aY,aZ,a_,a$,ba,bb,bc,bd,be,bf,bg,bh,bi,bj,bk,bl,bm,bn,bo,bp,bq,br,bs,bt,bu,bv,bw,bx,by,bz,bA,bB,bC,bD,bE,bF,bG,bH,bI,bJ,bK,bL,bM,bN,bO,bP,bQ,bR,bS,bT,bU,bV,bW,bX,bY,bZ,b_,b$,ca,cb,cc,cd,ce,cf,cg,ch,ci,cj,ck,cl,cm,cn,co,cp,cq,cr,cs,ct",
+            "nearFirstPrice": "alias:b,noIndex:c,isShown:d,categoryStyleId:a,categoryTypeId:a,categories:[],custom:[]},{id:1963,name:\"Lammetjes cupcakes\",link:\"\\u002Fminichefsrecepten\\u002Flammetjes-cupcakes\",alias:b,noIndex:c,isShown:d,categoryStyleId:a,categoryTypeId:a,categories:[],custom:[]}],custom:[]},{id:$,name:\"Koken met korting\",link:\"\\u002Fkokenmetkorting\",alias:b,noIndex:c,categoryStyleId:a,categoryTypeId:a,categories:[],custom:[]},{id:2143,name:\"Lunch inspiratie\",link:\"\\u002Frecept\\u002Flunch-inspiratie\",alias:b,noIndex:c,categoryStyleId:a,categoryTypeId:a,categories:[{id:2144,name:\"Broodje grillworst teriyaki\",link:\"\\u002Frecept\\u002Flunch-inspiratie\\u002Fbroodje-grillworst-teriyaki\",alias:b,noIndex:c,categoryStyleId:a,categoryTypeId:a,categories:[],custom:[]}],custom:[]},{id:294,name:\"mvorecepten\",link:\"\\u002Frecept\\u002Fmvorecepten\",alias:b,noIndex:c,categoryStyleId:a,categoryTypeId:a,categories:[{id:322,name:\"Bananenbrood met walnoten\",link:\"\\u002Frecept\\u002Fmvorecepten\\u002Fbananenbrood-met-walnoten\",alias:b,noIndex:c,isShown:d,categoryStyleId:a,categoryTypeId:a,categories:[],custom:[]},{id:2225,name:\"basisrecept gevuld ei\",link:\"\\u002Frecept\\u002Fmvorecepten\\u002Fbasisrecept-gevuld-ei\",alias:b,noIndex:c,isShown:d,categoryStyleId:a,categoryTypeId:a,categories:[],custom:[]},{id:1089,name:\"Biologische Ierse biefstuk met rucolastamppot\",link:\"\\u002Frecept\\u002Fmvorecepten\\u002Fbiologische-ierse-biefstuk-met-rucolastamppot\",alias:b,noIndex:c,isShown:d,categoryStyleId:a,categoryTypeId:a,catego"
+          }
         },
         {
           "url": "https://www.folderz.nl/winkels/vomar/aanbiedingen",
           "status": 202,
-          "chars": 0
+          "chars": 0,
+          "peek": {
+            "start": "",
+            "nearFirstPrice": ""
+          }
         }
-      ]
+      ],
+      "error": "The operation was aborted due to timeout"
     }
   },
   "matching": {
