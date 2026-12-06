@@ -57,6 +57,9 @@
   .deal .meta { grid-column: 1 / -1; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .store { font-size: 11px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 7px; }
   .store.ah { background: var(--ah); } .store.dirk { background: var(--dirk); } .store.vomar { background: var(--vomar); }
+  .deal { position: relative; }
+  .deal .no { position: absolute; top: 2px; right: 2px; border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
+  .deal.match .offer { margin-right: 30px; }
   .chip { background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--ink); }
   .meal .title { font-weight: 700; }
   .meal .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
@@ -141,13 +144,19 @@
       </form>
       <ul id="mealList" class="items"></ul>
 
+      <div id="blockedWrap" hidden>
+        <h2>Matches you removed</h2>
+        <p class="hint">Tap × on a match to remove it. The rule is kept here; delete it to see those acties again.</p>
+        <ul id="blocked" class="items"></ul>
+      </div>
+
       <p style="margin-top:26px"><button id="logout" class="btn ghost" type="button">Lock app on this device</button></p>
     </section>
   </main>
 </div>
 
 <script type="module">
-import { canon, liveMatches } from '/match.js';
+import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
 (() => {
   const $ = (id) => document.getElementById(id);
   const STORES = { ah: 'Albert Heijn', dirk: 'Dirk', vomar: 'Vomar' };
@@ -223,6 +232,16 @@ import { canon, liveMatches } from '/match.js';
         matchedItem ? el('span', { class: 'chip' }, matchedItem) : null));
   }
 
+  // A match card has a × to say "this is not what I mean"; the rule is remembered.
+  function matchCard(d, item) {
+    const card = dealCard(d, item);
+    card.classList.add('match');
+    const no = el('button', { class: 'no', type: 'button', 'aria-label': 'Not a match for ' + item }, '×');
+    no.addEventListener('click', () => saveList('blocked', [...(state.list.blocked || []), blockRule(d, item)]));
+    card.append(no);
+    return card;
+  }
+
   function renderDeals() {
     const r = state.results;
     const hasList = state.list.products.length + state.list.meals.length > 0;
@@ -252,8 +271,9 @@ import { canon, liveMatches } from '/match.js';
     // Smart matches from the daily check (only for items still on the list) plus instant word matches for the products.
     const onList = new Set([...state.list.products, ...state.list.meals]);
     const seen = new Set();
-    const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products)]
-      .filter((m) => deals[m.deal] && onList.has(m.item))
+    const blocked = state.list.blocked || [];
+    const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products, blocked)]
+      .filter((m) => deals[m.deal] && onList.has(m.item) && !isBlocked(deals[m.deal], m.item, blocked))
       .filter((m) => { const k = m.item + '|' + m.deal; if (seen.has(k)) return false; seen.add(k); return true; });
     if (!found.length) {
       matches.append(el('p', { class: 'empty' },
@@ -261,7 +281,7 @@ import { canon, liveMatches } from '/match.js';
           : !r ? 'The first check has not run yet.'
           : 'Nothing from your list is on actie right now.'));
     } else {
-      for (const m of found) matches.append(dealCard(deals[m.deal], m.item));
+      for (const m of found) matches.append(matchCard(deals[m.deal], m.item));
     }
 
     const meals = $('meals');
@@ -311,17 +331,29 @@ import { canon, liveMatches } from '/match.js';
     }
   }
 
-  function render() { renderDeals(); renderList(); }
+  function render() { renderDeals(); renderList(); renderBlocked(); }
+
+  function renderBlocked() {
+    const rules = state.list.blocked || [];
+    $('blockedWrap').hidden = !rules.length;
+    const ul = $('blocked');
+    ul.replaceChildren();
+    rules.forEach((b, index) => {
+      const del = el('button', { type: 'button', 'aria-label': 'Delete rule' }, '×');
+      del.addEventListener('click', () => saveList('blocked', rules.filter((_, i) => i !== index)));
+      ul.append(el('li', {}, el('span', {}, b.item + ': not “' + (b.word || b.name) + '”'), del));
+    });
+  }
 
   async function saveList(kind, items) {
     const previous = state.list;
     state.list = { ...state.list, [kind]: items };
-    renderList();
+    render();
     $('listMsg').textContent = '';
     try {
       const saved = await api('/api/list', {
         method: 'PUT',
-        body: JSON.stringify({ products: state.list.products, meals: state.list.meals }),
+        body: JSON.stringify({ products: state.list.products, meals: state.list.meals, blocked: state.list.blocked || [] }),
       });
       state.list = saved.list;
     } catch (err) {

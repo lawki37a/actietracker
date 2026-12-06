@@ -21,6 +21,8 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // The "lite" model answers in seconds; the bigger one is the spare (it is often overloaded on the free tier).
+import { isBlocked } from '../public/match.js';
+
 const DEFAULT_MODELS = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 const MIN_PAGE_CHARS = 1500;
 const MIN_PRICE_SIGNALS = 5;        // fewer than this: the page holds no acties
@@ -345,6 +347,7 @@ export async function run({ env = process.env, fetchFn = fetch, sleep = realSlee
     return { ok: false, report };
   }
   const list = { products: state?.list?.products || [], meals: state?.list?.meals || [] };
+  const blocked = state?.list?.blocked || [];
   const previous = state?.results || null;
 
   // 2 + 3. Read each store.
@@ -411,6 +414,8 @@ export async function run({ env = process.env, fetchFn = fetch, sleep = realSlee
       matching = cleanMatching(carryOver(previous, deals), deals, list);
       report.matching.keptFromBefore = true;
     }
+    // Leave out what the household said no to in the app.
+    matching.matches = matching.matches.filter((m) => !isBlocked(deals[m.deal], m.item, blocked));
     report.matching.matches = matching.matches.length;
     report.matching.meals = matching.meals.length;
   }

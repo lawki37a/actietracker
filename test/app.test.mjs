@@ -387,3 +387,36 @@ test('daily check: a page without prices is not sent to Gemini', async () => {
   assert.match(report.stores.ah.tried[0].skipped, /No acties/);
   assert.equal(net.sent.gemini.length, 1);
 });
+
+test('live matching: milk does not find Milka, compounds and plurals still match', async () => {
+  const { dealMatchesItem } = await import('../public/match.js');
+  assert.equal(dealMatchesItem({ name: 'Milka Sensations Maxi Cookies' }, 'Milk'), false);
+  assert.equal(dealMatchesItem({ name: 'Alle Optimel drinkyoghurt literpakken' }, 'Yoghurt'), true);
+  assert.equal(dealMatchesItem({ name: 'AH Bananen' }, 'banaan'), false);
+  assert.equal(dealMatchesItem({ name: 'Verse eieren 10 stuks' }, 'ei'), false);
+  assert.equal(dealMatchesItem({ name: 'Tomaten tros' }, 'tomaat'), false);
+  assert.equal(dealMatchesItem({ name: 'Paprikas rood' }, 'paprika'), true);
+});
+
+test('removed matches: the rule is remembered and applied', async () => {
+  const { blockRule, isBlocked, liveMatches } = await import('../public/match.js');
+  const drink = { name: 'Alle Optimel drinkyoghurt literpakken' };
+  const pudding = { name: 'XXL FIT Pudding, Mousse of Yoghurt' };
+  const plain = { name: "Zuivelhoeve Boer'n yoghurt" };
+  const r1 = blockRule(drink, 'Yoghurt');
+  assert.deepEqual(r1, { item: 'Yoghurt', word: 'drinkyogurt' });
+  const r2 = blockRule(pudding, 'Yoghurt');
+  assert.ok(r2.name && !r2.word);
+  const blocked = [r1, r2];
+  assert.equal(isBlocked({ name: 'Campina drinkyoghurt aardbei' }, 'yoghurt', blocked), true);
+  assert.equal(isBlocked(pudding, 'Yoghurt', blocked), true);
+  assert.equal(isBlocked(plain, 'Yoghurt', blocked), false);
+  assert.equal(isBlocked(drink, 'Kwark', blocked), false);
+  assert.deepEqual(liveMatches([drink, pudding, plain], ['Yoghurt'], blocked).map((m) => m.deal), [2]);
+});
+
+test('worker keeps removed-match rules only for items on the list', async () => {
+  const { cleanBlocked } = await import('../worker/index.js');
+  const rules = [{ item: 'Milk', word: 'Milka' }, { item: 'Gone', word: 'x' }, { item: 'Milk' }, { item: 'Milk', word: 'milka' }];
+  assert.deepEqual(cleanBlocked(rules, ['milk']), [{ item: 'Milk', word: 'milka' }]);
+});
