@@ -211,3 +211,17 @@ test('daily check: reports missing settings and Gemini trouble clearly', async (
   assert.equal(ok, false);
   assert.match(report.stores.ah.error, /HTTP 429/);
 });
+
+test('live matching: yoghurt and jogurt find the same acties, and nothing else', async () => {
+  const { canon, liveMatches } = await import('../public/match.js');
+  const deals = [
+    { name: 'Dirk magere jogurt 1 l' },
+    { name: 'Campina Yoghurt vanille' },
+    { name: 'Dirk kipfilet' },
+    { name: 'Griekse yogurt' },
+  ];
+  assert.equal(canon('Joghurt'), canon('yoghurt'));
+  assert.deepEqual(liveMatches(deals, ['yoghurt']).map((m) => m.deal), [0, 1, 3]);
+  assert.deepEqual(liveMatches(deals, ['jogurt']).map((m) => m.deal), [0, 1, 3]);
+  assert.deepEqual(liveMatches(deals, ['magere yoghurt']).map((m) => m.deal), [0]);
+});

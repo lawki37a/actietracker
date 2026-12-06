@@ -124,7 +124,7 @@
     </section>
 
     <section id="list" role="tabpanel" aria-labelledby="tabList" hidden>
-      <p class="hint">You only get alerts for what is on these lists. Changes are used at the next daily check.</p>
+      <p class="hint">You only get alerts for what is on these lists. New products show up here at once; meals and smarter matches are refreshed at the next daily check.</p>
       <p id="listMsg" class="msg" role="alert"></p>
 
       <h2>Products we usually buy</h2>
@@ -146,7 +146,8 @@
   </main>
 </div>
 
-<script>
+<script type="module">
+import { canon, liveMatches } from '/match.js';
 (() => {
   const $ = (id) => document.getElementById(id);
   const STORES = { ah: 'Albert Heijn', dirk: 'Dirk', vomar: 'Vomar' };
@@ -243,7 +244,12 @@
     const deals = (r && r.deals) || [];
     const matches = $('matches');
     matches.replaceChildren();
-    const found = ((r && r.matches) || []).filter((m) => deals[m.deal]);
+    // Smart matches from the daily check (only for items still on the list) plus instant word matches for the products.
+    const onList = new Set([...state.list.products, ...state.list.meals]);
+    const seen = new Set();
+    const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products)]
+      .filter((m) => deals[m.deal] && onList.has(m.item))
+      .filter((m) => { const k = m.item + '|' + m.deal; if (seen.has(k)) return false; seen.add(k); return true; });
     if (!found.length) {
       matches.append(el('p', { class: 'empty' },
         !hasList ? 'Add products or meals under “My list” first.'
@@ -279,7 +285,8 @@
     const q = $('search').value.trim().toLowerCase();
     const box = $('all');
     box.replaceChildren();
-    const hits = q ? deals.filter((d) => (d.name || '').toLowerCase().includes(q)) : deals;
+    const cq = canon(q);
+    const hits = q ? deals.filter((d) => canon(d.name).includes(cq)) : deals;
     for (const d of hits.slice(0, 80)) box.append(dealCard(d));
     if (!hits.length) box.append(el('p', { class: 'empty' }, 'No acties found for “' + q + '”.'));
     else if (hits.length > 80) box.append(el('p', { class: 'empty' }, 'Showing 80 of ' + hits.length + '. Search to narrow down.'));
