@@ -11,87 +11,91 @@ const get = async (u, o = {}) => {
 const section = (t) => console.log('\n===== ' + t);
 
 
-const show = async (u) => {
-  try {
-    const { res, body } = await get(u);
-    const text = htmlToText(body);
-    section(`${u} -> ${res.status} final=${res.url} type=${res.headers.get('content-type')} len=${body.length} text=${text.length}`);
-    return { res, body, text };
-  } catch (e) { section(`${u} -> ERROR ${e.message} ${e.cause?.code || ''}`); return { body: '', text: '' }; }
-};
-// Vomar site pages: which publitas iframes do they hold?
-for (const p of ['folder-deze-week', 'folder-volgende-week', 'weekendfolder-deze-week', 'folder-deze-avond', 'acties']) {
-  const { body } = await show('https://www.vomar.nl/' + p);
-  console.log([...new Set([...body.matchAll(/https?:(?:\\u002F\\u002F|\/\/)view\.publitas\.com[^"'\s<>]+/g)].map((m) => m[0].replace(/\\u002F/g, '/')))].join('\n'));
-}
-let pubBase = '';
-for (const u of ['https://view.publitas.com/folder-deze-week', 'https://view.publitas.com/folder-volgende-week']) {
-  const { res, body, text } = await show(u);
-  if (!res) continue;
-  if (!pubBase) pubBase = res.url.replace(/[?#].*$/, '').replace(/\/(page\/.*)?$/, '');
-  console.log('TEXT:', text.slice(0, 1500).replace(/\n/g, ' / '));
-  const urls = new Set();
-  for (const m of body.matchAll(/https?:\/\/[^"'\s<>\\)]+|"\/[^"\s]{3,200}"/g)) if (/pdf|json|data|text|page/i.test(m[0])) urls.add(m[0].slice(0, 250));
-  console.log('URLS:\n' + [...urls].slice(0, 80).join('\n'));
-  for (const m of body.matchAll(/.{300}(?:\.pdf|pdfUrl|downloadPdf|"text"|textUrl|hotspots).{300}/gi)) console.log('SNIP: ' + m[0].replace(/\s+/g, ' '));
-  console.log('SCRIPT STARTS:', [...body.matchAll(/<script\b[^>]*>([\s\S]{0,400})/g)].map((m) => m[1].replace(/\s+/g, ' ')).join('\n  | '));
-}
-console.log('pubBase', pubBase);
-if (pubBase) {
-  for (const suffix of ['/data.json', '/page/1', '/page/2-3', '/spreads.json', '/pages.json', '/hotspots_data.json', '/pdfs/download', '/sitemap.xml', '/text']) {
-    const { res, body, text } = await show(pubBase + suffix);
-    if (res?.ok) console.log((/json/.test(res.headers.get('content-type') || '') ? body : text).slice(0, 3000));
-  }
-}
 
-section('AH app api');
+const base = 'https://view.publitas.com/folder-deze-week';
+const first = await get(base);
+const pub = first.res.url.replace(/[?#].*$/, '').replace(/\/$/, '');
+section('publitas ' + pub + ' ' + first.res.status);
+const html = first.body;
+console.log('noscript:', [...html.matchAll(/<noscript[^>]*>([\s\S]*?)<\/noscript>/g)].map((m) => m[1].replace(/\s+/g, ' ').slice(0, 1500)).join('\n | '));
+console.log('json refs:', [...new Set([...html.matchAll(/[`"'][^`"'\s]{0,120}\.json[^`"'\s]{0,80}[`"']/g)].map((m) => m[0]))].join('\n'));
+console.log('search refs:', [...new Set([...html.matchAll(/.{120}(?:search\?|\/search|query=).{160}/g)].map((m) => m[0]))].slice(0, 8).join('\n'));
+const data = JSON.parse((await get(pub + '/data.json')).body);
+const shrink = (o, d = 0) => {
+  if (typeof o === 'string') return o.slice(0, 160);
+  if (Array.isArray(o)) return o.slice(0, d > 3 ? 2 : 3).map((x) => shrink(x, d + 1)).concat(o.length > 3 ? ['…' + o.length] : []);
+  if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).filter(([k]) => !/^(sizes|branding|theme|css)/.test(k)).map(([k, v]) => [k, shrink(v, d + 1)]));
+  return o;
+};
+console.log('data.json:', JSON.stringify(shrink(data)).slice(0, 6000));
+const spreads = JSON.parse((await get(pub + '/spreads.json')).body);
+console.log('spreads:', spreads.length, 'pages:', spreads.reduce((n, s) => n + s.pages.length, 0));
+console.log('spread[1]:', JSON.stringify(shrink(spreads[1] || spreads[0])).slice(0, 5000));
+console.log('spread keys:', [...new Set(spreads.flatMap((s) => Object.keys(s)))].join(','), '| page keys:', [...new Set(spreads.flatMap((s) => s.pages.flatMap((p) => Object.keys(p))))].join(','));
+console.log('hotspot count:', spreads.reduce((n, s) => n + (s.hotspots || []).length, 0));
+const hs = spreads.flatMap((s) => s.hotspots || []);
+console.log('hotspot types:', JSON.stringify(hs.reduce((c, h) => { c[h.type] = (c[h.type] || 0) + 1; return c; }, {})));
+console.log('hotspot samples:', JSON.stringify(hs.slice(0, 6).map((h) => shrink(h))).slice(0, 4000));
+for (const u of [pub + '/page/1/hotspots_data.json?version=' + (data.cacheToken || ''), pub + '/search.json?query=gratis', pub + '/search?query=gratis', pub + '/page/1/text.json', pub + '/texts.json', pub + '/products.json']) {
+  try { const { res, body } = await get(u); console.log('\n--', u, res.status, res.headers.get('content-type'), body.length, '\n', res.ok ? body.slice(0, 1500) : ''); } catch (e) { console.log(u, 'ERR', e.message); }
+}
+const pdfUrl = data.config?.downloadPdfUrl;
+let pdfB64 = '';
+if (pdfUrl) {
+  const res = await fetch(pdfUrl, { headers: H, signal: AbortSignal.timeout(60000) });
+  const buf = Buffer.from(await res.arrayBuffer());
+  console.log('PDF', res.status, res.headers.get('content-type'), buf.length, 'bytes');
+  if (res.ok && buf.length < 18_000_000) pdfB64 = buf.toString('base64');
+}
+const img1 = spreads[1]?.pages?.[0]?.images?.at1200 || spreads[0].pages[0].images.at1200;
+const imgRes = await fetch('https://view.publitas.com' + img1, { headers: H });
+const imgBuf = Buffer.from(await imgRes.arrayBuffer());
+console.log('IMG', img1, imgRes.status, imgBuf.length, 'bytes');
+
+section('AH paging');
 try {
   const h = { 'content-type': 'application/json', 'x-application': 'AHWEBSHOP', 'user-agent': 'Appie/8.22.3' };
   const tok = await fetch('https://api.ah.nl/mobile-auth/v1/auth/token/anonymous', { method: 'POST', headers: h, body: JSON.stringify({ clientId: 'appie' }), signal: AbortSignal.timeout(30000) });
   const { access_token } = await tok.json();
   const auth = { ...h, authorization: 'Bearer ' + access_token };
-  const count = (arr, f) => { const c = {}; for (const x of arr) { const k = String(f(x)); c[k] = (c[k] || 0) + 1; } return JSON.stringify(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 25)); };
-  for (const t of ['product/search/v2?sortOn=RELEVANCE&size=750&page=0&filters=bonus%3Dtrue', 'product/search/v2?sortOn=RELEVANCE&size=750&page=5&filters=bonus%3Dtrue', 'product/search/v2?sortOn=RELEVANCE&size=750&page=13&filters=bonus%3Dtrue', 'product/search/v2?size=30&page=0&query=yoghurt&filters=bonus%3Dtrue']) {
-    const res = await fetch('https://api.ah.nl/mobile-services/' + t, { headers: auth, signal: AbortSignal.timeout(30000) });
-    const d = await res.json();
-    const ps = d.products || [];
-    console.log('\n--', t, res.status, 'products', ps.length, JSON.stringify(d.page));
-    console.log('bonusfilter', JSON.stringify((d.filters || []).filter((f) => /bonus|actie|aanbied/i.test(JSON.stringify(f).slice(0, 80)))).slice(0, 800));
-    console.log('filter ids', (d.filters || []).map((f) => f.id + ':' + (f.options || []).length).join(' '));
-    console.log('isBonus', count(ps, (p) => p.isBonus));
-    console.log('mechanism', count(ps, (p) => p.bonusMechanism));
-    console.log('start', count(ps, (p) => p.bonusStartDate));
-    console.log('end', count(ps, (p) => p.bonusEndDate));
-    console.log('labels', count(ps, (p) => (p.discountLabels || []).map((l) => l.code).join('+')));
-    console.log('segmentType', count(ps, (p) => p.bonusSegmentDescription || p.bonusPeriodDescription || p.promotionType));
-    console.log('SAMPLES', JSON.stringify(ps.slice(0, 3).map(({ images, ...rest }) => rest)).slice(0, 5000));
+  const weekly = (p) => p.isBonus && !p.isInfiniteBonus && !/volume voordeel/i.test(p.bonusMechanism || '') && p.bonusSegmentDescription !== 'AHONLINE' && !(p.discountLabels || []).every((l) => l.code === 'DISCOUNT_BUNDLE_BULK');
+  const segs = new Map();
+  for (const [size, pages] of [[750, [0, 1, 2, 3, 4, 5]], [250, [12, 16, 20, 30, 39]], [1000, [0, 1, 2, 3]]]) {
+    for (const page of pages) {
+      const t0 = Date.now();
+      const res = await fetch(`https://api.ah.nl/mobile-services/product/search/v2?sortOn=RELEVANCE&size=${size}&page=${page}&filters=bonus%3Dtrue`, { headers: auth, signal: AbortSignal.timeout(40000) });
+      const body = await res.text();
+      let d; try { d = JSON.parse(body); } catch { console.log('size', size, 'page', page, res.status, 'NOT JSON:', body.slice(0, 200)); continue; }
+      const ps = d.products || [];
+      const w = ps.filter(weekly);
+      for (const p of w) { const k = p.bonusSegmentId || p.title; if (!segs.has(k)) segs.set(k, p); }
+      console.log('size', size, 'page', page, res.status, Date.now() - t0, 'ms products', ps.length, 'weekly', w.length, 'segments so far', segs.size, 'period', JSON.stringify(w.reduce((c, p) => { c[p.bonusPeriodDescription] = (c[p.bonusPeriodDescription] || 0) + 1; return c; }, {})), d.message || '');
+    }
+  }
+  console.log('segment samples:', JSON.stringify([...segs.values()].slice(0, 400).filter((_, i) => i % 20 === 0).map((p) => [p.bonusSegmentDescription, p.title, p.bonusMechanism, p.currentPrice, p.priceBeforeBonus, p.bonusStartDate, p.bonusEndDate, p.isBonusPrice, (p.discountLabels || []).map((l) => l.defaultDescription).join('+')])));
+  for (const q of ['taxonomy', 'bonus/v1/segments', 'bonus/v2/periods', 'bonuspage/v1/section']) {
+    const r = await fetch('https://api.ah.nl/mobile-services/' + q, { headers: auth }); console.log(q, r.status, (await r.text()).slice(0, 200));
   }
 } catch (e) { console.log('AH ERROR', e.message); }
 
-section('Gemini');
+section('Gemini lite with folder page');
 const key = (process.env.GEMINI_API_KEY || '').trim();
+const ask = async (label, model, parts) => {
+  const t0 = Date.now();
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } }),
+      signal: AbortSignal.timeout(170000),
+    });
+    const body = await res.text();
+    let info = body.slice(0, 400);
+    try { const d = JSON.parse(body); if (d.usageMetadata) { const t = d.candidates[0].content.parts.map((p) => p.text || '').join(''); info = JSON.stringify(d.usageMetadata).slice(0, 200) + ' finish=' + d.candidates[0].finishReason + ' len=' + t.length + ' deals=' + (t.match(/"name"/g) || []).length + '\n' + t.slice(0, 1200) + '\n…' + t.slice(-300); } } catch {}
+    console.log(label, model, '->', res.status, (Date.now() - t0) + 'ms', info);
+  } catch (e) { console.log(label, model, 'ERROR', e.message, (Date.now() - t0) + 'ms'); }
+};
+const q = 'This is the weekly promotion folder of the Dutch supermarket Vomar. List the grocery promotions. Answer with JSON only: {"deals":[{"name":"product name in Dutch","deal":"the offer, e.g. 1+1 gratis","price":"offer price like € 1,99","from":"","until":""}]}';
 if (key) {
-  const prompt = 'Answer with JSON only: {"deals":[{"name":"...","deal":"..."}]} listing 40 made-up Dutch supermarket promotions.';
-  const configs = [
-    ['gemini-flash-latest', {}],
-    ['gemini-3.8-flash', {}],
-    ['gemini-3.6-flash', {}],
-    ['gemini-3.5-flash', {}],
-    ['gemini-flash-lite-latest', { thinkingConfig: { thinkingBudget: 0 } }],
-    ['gemini-3.5-flash-lite', {}],
-  ];
-  for (const [model, extra] of configs) {
-    const t0 = Date.now();
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', ...extra } }),
-        signal: AbortSignal.timeout(60000),
-      });
-      const body = await res.text();
-      let info = body.slice(0, 300);
-      try { const d = JSON.parse(body); if (d.usageMetadata) info = JSON.stringify(d.usageMetadata) + ' modelVersion=' + d.modelVersion; } catch {}
-      console.log(model, JSON.stringify(extra), '->', res.status, (Date.now() - t0) + 'ms', info);
-    } catch (e) { console.log(model, JSON.stringify(extra), 'ERROR', e.message, (Date.now() - t0) + 'ms'); }
-  }
+  await ask('one page image', 'gemini-flash-lite-latest', [{ text: q }, { inlineData: { mimeType: 'image/jpeg', data: imgBuf.toString('base64') } }]);
+  if (pdfB64) await ask('whole pdf', 'gemini-flash-lite-latest', [{ text: q }, { inlineData: { mimeType: 'application/pdf', data: pdfB64 } }]);
 }
