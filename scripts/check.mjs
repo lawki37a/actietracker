@@ -43,6 +43,9 @@ async function fetchPage(url, fetchFn) {
       if (data) text += '\n\nEMBEDDED PAGE DATA:\n' + data;
     }
     attempt.chars = text.length;
+    // Small peek at what the page holds, saved in the run report to help with fixing.
+    const at = Math.max(0, text.search(/€|\bkorting\b|\bgratis\b/i) - 300);
+    attempt.peek = { start: text.slice(0, 1500), nearFirstPrice: text.slice(at, at + 1500) };
     return { attempt, text };
   } catch (err) {
     attempt.error = String(err?.message || err).slice(0, 200);
