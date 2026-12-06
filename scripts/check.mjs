@@ -29,7 +29,45 @@ const BROWSER_HEADERS = {
 
 const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Albert Heijn blocks normal page reads from servers, but its app interface usually answers.
+async function fetchAhApp(fetchFn) {
+  const attempt = { url: 'ah-app' };
+  try {
+    const h = { 'content-type': 'application/json', 'x-application': 'AHWEBSHOP', 'user-agent': 'Appie/8.22.3' };
+    const tok = await fetchFn('https://api.ah.nl/mobile-auth/v1/auth/token/anonymous', {
+      method: 'POST', headers: h, body: JSON.stringify({ clientId: 'appie' }), signal: AbortSignal.timeout(30_000),
+    });
+    attempt.tokenStatus = tok.status;
+    if (!tok.ok) { attempt.status = tok.status; return { attempt, text: '' }; }
+    const { access_token: token } = await tok.json();
+    const auth = { ...h, authorization: `Bearer ${token}` };
+    const tries = [
+      'https://api.ah.nl/mobile-services/product/search/v2?sortOn=RELEVANCE&size=750&page=0&filters=bonus',
+      'https://api.ah.nl/mobile-services/product/search/v2?sortOn=RELEVANCE&size=750&page=0&bonus=true',
+    ];
+    for (const u of tries) {
+      const res = await fetchFn(u, { headers: auth, signal: AbortSignal.timeout(30_000) });
+      (attempt.apiTries ||= []).push({ u: u.slice(-40), status: res.status });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const items = (data.products || []).filter((p) => p.bonusMechanism || p.isBonus || p.discountLabels?.length);
+      attempt.apiProducts = (data.products || []).length;
+      attempt.apiBonus = items.length;
+      if (!items.length) continue;
+      const text = items.map((p) => [p.title, p.bonusMechanism, p.currentPrice && `now ${p.currentPrice}`, p.priceBeforeBonus && `was ${p.priceBeforeBonus}`, p.bonusStartDate && `from ${p.bonusStartDate}`, p.bonusEndDate && `until ${p.bonusEndDate}`].filter(Boolean).join(' | ')).join('\n');
+      attempt.status = 200; attempt.chars = text.length;
+      return { attempt, text };
+    }
+    attempt.status = attempt.status ?? 0;
+    return { attempt, text: '' };
+  } catch (err) {
+    attempt.error = String(err?.message || err).slice(0, 200);
+    return { attempt, text: '' };
+  }
+}
+
 async function fetchPage(url, fetchFn) {
+  if (url === 'ah-app') return fetchAhApp(fetchFn);
   const attempt = { url };
   try {
     const res = await fetchFn(url, { headers: BROWSER_HEADERS, redirect: 'follow', signal: AbortSignal.timeout(30_000) });
