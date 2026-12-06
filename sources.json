@@ -2,13 +2,10 @@
   "ah": {
     "name": "Albert Heijn",
     "pages": [
-      "ah-app",
-      "https://www.ah.nl/bonus",
-      "https://www.ah.nl/bonus/volgende-week"
+      "ah-app"
     ],
     "fallback": [
-      "https://www.supermarktscanner.nl/ah-aanbiedingen",
-      "https://www.folderz.nl/winkels/albert-heijn/folders-aanbiedingen"
+      "https://www.supermarktscanner.nl/albert-heijn-aanbiedingen"
     ]
   },
   "dirk": {
@@ -17,18 +14,17 @@
       "https://www.dirk.nl/aanbiedingen"
     ],
     "fallback": [
-      "https://www.folderz.nl/winkels/dirk/aanbiedingen",
       "https://www.supermarktscanner.nl/dirk-aanbiedingen"
     ]
   },
   "vomar": {
     "name": "Vomar",
     "pages": [
-      "https://www.vomar.nl/aanbiedingen"
+      "publitas:folder-deze-week",
+      "publitas:folder-volgende-week"
     ],
     "fallback": [
-      "https://www.supermarktscanner.nl/vomar-aanbiedingen",
-      "https://www.folderz.nl/winkels/vomar/aanbiedingen"
+      "https://www.tiendeo.nl/folders-catalogi/vomar"
     ]
   }
 }

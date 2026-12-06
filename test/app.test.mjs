@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { cleanItems } from '../worker/index.js';
-import { htmlToText, embeddedData, parseJsonLoose, cleanDeals, cleanMatching, newMatches } from '../scripts/lib.mjs';
+import {
+  htmlToText, embeddedData, parseJsonLoose, cleanDeals, cleanMatching, newMatches,
+  ahDeals, publitasPages, priceSignals, carryOver, shortDate,
+} from '../scripts/lib.mjs';
 import { run } from '../scripts/check.mjs';
 
 // ---- a tiny stand-in for Cloudflare storage ----
@@ -113,6 +116,61 @@ test('newMatches ignores matches that were already reported', () => {
   assert.equal(newMatches(matches, deals, null).length, 2);
 });
 
+// ---- Albert Heijn app data and the Vomar online folder ----
+const ahProduct = (over) => ({
+  title: 'Coca-Cola Zero sugar', isBonus: true, isInfiniteBonus: false, promotionType: 'NATIONAL',
+  bonusSegmentId: 1, bonusSegmentDescription: 'Alle Coca-Cola 1.5 literflessen*', bonusMechanism: '4 VOOR 7.99',
+  bonusStartDate: '2026-11-30', bonusEndDate: '2026-12-06', currentPrice: null, isBonusPrice: false, ...over,
+});
+
+test('ahDeals: one deal per actie, without bulk discounts, other shops and old acties', () => {
+  const deals = ahDeals([
+    ahProduct({}),
+    ahProduct({ title: 'Coca-Cola Regular' }),
+    ahProduct({ bonusSegmentId: 2, bonusSegmentDescription: 'AH Erwtensoep verspakket', title: 'AH Erwtensoep verspakket', bonusMechanism: '1 EURO KORTING', currentPrice: 3.19, isBonusPrice: true, bonusStartDate: '2026-12-07', bonusEndDate: '2026-12-13' }),
+    ahProduct({ bonusSegmentId: 3, bonusSegmentDescription: 'AHONLINE', bonusMechanism: '5% volume voordeel', isInfiniteBonus: true }),
+    ahProduct({ bonusSegmentId: 4, bonusSegmentDescription: 'Biodermal', promotionType: 'ETOS' }),
+    ahProduct({ bonusSegmentId: 5, bonusSegmentDescription: 'Vorige week', bonusEndDate: '2026-11-29' }),
+    ahProduct({ bonusSegmentId: 6, bonusSegmentDescription: 'Over een maand', bonusStartDate: '2027-01-04', bonusEndDate: '2027-01-10' }),
+    ahProduct({ bonusSegmentId: 0, bonusSegmentDescription: '', bonusMechanism: null }),
+    null,
+  ], '2026-12-06');
+  assert.deepEqual(deals, [
+    { name: 'Alle Coca-Cola 1.5 literflessen', deal: '4 voor 7.99', price: '', from: '30 nov', until: '6 dec' },
+    { name: 'AH Erwtensoep verspakket', deal: '1 euro korting', price: '€ 3,19', from: '7 dec', until: '13 dec' },
+  ]);
+  assert.equal(shortDate('2026-03-01'), '1 mrt');
+});
+
+test('publitasPages lists every folder page with its text and picture', () => {
+  const pages = publitasPages([
+    { pages: [{ number: 1, text: 'Coca-Cola\n\n4 flessen ¤6,99', images: { at1000: '/1/2/pages/a-at1000.jpg', at200: '/x.jpg' } }] },
+    { pages: [{ number: 2, images: {} }, { number: 3, text: 'Kipfilet', images: { at800: '/b.jpg' } }] },
+  ]);
+  assert.deepEqual(pages.map((p) => p.number), [1, 2, 3]);
+  assert.equal(pages[0].image, 'https://view.publitas.com/1/2/pages/a-at1000.jpg');
+  assert.match(pages[0].text, /4 flessen €6,99/);
+  assert.equal(pages[1].image, '');
+  assert.deepEqual(publitasPages('nope'), []);
+});
+
+test('priceSignals tells a page with acties from a page with only menus', () => {
+  assert.ok(priceSignals('Kipfilet 1+1 gratis € 4,99\nCola 2e halve prijs\n25% korting') >= 4);
+  assert.equal(priceSignals('Recepten\nWinkels\nFolder niet ontvangen?'), 0);
+});
+
+test('carryOver keeps earlier matches pointing at the same acties', () => {
+  const kip = { store: 'ah', name: 'AH Kipfilet', deal: '1+1', price: '' };
+  const gehakt = { store: 'dirk', name: 'Gehakt', deal: '', price: '€ 2,29' };
+  const weg = { store: 'dirk', name: 'Weg', deal: 'x', price: '' };
+  const previous = { deals: [weg, kip, gehakt], matches: [{ item: 'Kipfilet', deal: 1 }, { item: 'Oud', deal: 0 }], meals: [{ title: 'Kip', why: '', uses: [1, 0, 2] }] };
+  assert.deepEqual(carryOver(previous, [gehakt, kip]), {
+    matches: [{ item: 'Kipfilet', deal: 1 }],
+    meals: [{ title: 'Kip', why: '', uses: [1, 0] }],
+  });
+  assert.deepEqual(carryOver(null, [kip]), { matches: [], meals: [] });
+});
+
 // ---- the whole daily check, with the internet replaced by stand-ins ----
 function fakeInternet({ env, pages, geminiFails = false }) {
   const sent = { ntfy: [], gemini: [] };
@@ -123,7 +181,7 @@ function fakeInternet({ env, pages, geminiFails = false }) {
     if (url.startsWith('https://generativelanguage.googleapis.com')) {
       if (geminiFails) return new Response('{"error":"quota"}', { status: 429 });
       const prompt = JSON.parse(options.body).contents[0].parts[0].text;
-      sent.gemini.push({ url, prompt });
+      sent.gemini.push({ url, prompt, images: JSON.parse(options.body).contents[0].parts.length - 1 });
       const answer = prompt.includes('Task 1')
         ? { matches: [{ item: 'Kipfilet', deal: 0 }], meals: [{ title: 'Kip met rijst', why: 'Kipfilet is on actie.', uses: [0] }] }
         : { deals: [
@@ -224,4 +282,108 @@ test('live matching: yoghurt and jogurt find the same acties, and nothing else',
   assert.deepEqual(liveMatches(deals, ['yoghurt']).map((m) => m.deal), [0, 1, 3]);
   assert.deepEqual(liveMatches(deals, ['jogurt']).map((m) => m.deal), [0, 1, 3]);
   assert.deepEqual(liveMatches(deals, ['magere yoghurt']).map((m) => m.deal), [0]);
+});
+
+test('daily check: a store that cannot be read keeps its earlier acties, marked as old', async () => {
+  const env = fakeEnv();
+  await call(env, '/api/list', { method: 'PUT', body: { products: ['Kipfilet'], meals: [] } });
+  const good = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
+  const day1 = new Date('2026-12-06T05:00:00Z');
+  await run({ env: SETTINGS, fetchFn: good.fetchFn, sources: SOURCES, now: day1, ...quiet });
+
+  // Next day Dirk is blocked everywhere.
+  const bad = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200 } });
+  const { ok, report } = await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-07T05:00:00Z'), ...quiet });
+  assert.equal(ok, true, 'one unreadable store does not fail the run');
+  assert.equal(report.stores.dirk.ok, false);
+  assert.equal(report.stores.dirk.stale, true);
+  const { results } = await (await call(env, '/api/state')).json();
+  assert.equal(results.deals.filter((d) => d.store === 'dirk').length, 3);
+  assert.deepEqual(results.stores.dirk, { ok: false, count: 3, source: '', stale: true, readAt: day1.toISOString() });
+  assert.equal(results.stores.ah.ok, true);
+  assert.deepEqual(results.matches, [{ item: 'Kipfilet', deal: 0 }]);
+
+  // Eight days later the old Dirk acties are too old to show.
+  const later = await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-14T06:00:00Z'), ...quiet });
+  assert.equal(later.report.stores.dirk.stale, undefined);
+  const after = (await (await call(env, '/api/state')).json()).results;
+  assert.equal(after.deals.filter((d) => d.store === 'dirk').length, 0);
+});
+
+test('daily check: when Gemini fails at matching, earlier matches and meals stay', async () => {
+  const env = fakeEnv();
+  await call(env, '/api/list', { method: 'PUT', body: { products: ['Kipfilet'], meals: [] } });
+  const net = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
+  await run({ env: SETTINGS, fetchFn: net.fetchFn, sources: SOURCES, ...quiet });
+  const fetchFn = (url, options) => String(url).includes('googleapis') && JSON.parse(options.body).contents[0].parts[0].text.includes('Task 1')
+    ? new Response('{"error":"busy"}', { status: 503 }) : net.fetchFn(url, options);
+  const { ok, report } = await run({ env: SETTINGS, fetchFn, sources: SOURCES, ...quiet });
+  assert.equal(ok, false);
+  assert.equal(report.matching.keptFromBefore, true);
+  const { results } = await (await call(env, '/api/state')).json();
+  assert.deepEqual(results.matches, [{ item: 'Kipfilet', deal: 0 }]);
+  assert.equal(results.meals[0].title, 'Kip met rijst');
+});
+
+test('daily check: a Gemini model that does not answer in time is skipped for the rest of the run', async () => {
+  const env = fakeEnv();
+  const net = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
+  const asked = [];
+  const fetchFn = async (url, options) => {
+    const model = /models\/([^:]+):/.exec(String(url))?.[1];
+    if (!model) return net.fetchFn(url, options);
+    asked.push(model);
+    if (model === 'gemini-flash-lite-latest') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    return net.fetchFn(url, options);
+  };
+  const { ok, report } = await run({ env: SETTINGS, fetchFn, sources: SOURCES, ...quiet });
+  assert.equal(ok, true);
+  assert.equal(report.model, 'gemini-3.5-flash-lite');
+  assert.deepEqual(asked, ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.5-flash-lite']);
+});
+
+test('daily check: Albert Heijn from its app data (no Gemini) and Vomar from its online folder (pictures)', async () => {
+  const env = fakeEnv();
+  const net = fakeInternet({ env, pages: {} });
+  const products = Array.from({ length: 5 }, (_, i) => ahProduct({ bonusSegmentId: i + 1, bonusSegmentDescription: 'AH actie ' + i }));
+  const fetchFn = async (url, options = {}) => {
+    url = String(url);
+    if (url.endsWith('/auth/token/anonymous')) return Response.json({ access_token: 't' });
+    if (url.startsWith('https://api.ah.nl/mobile-services/product/search/v2')) {
+      assert.equal(options.headers.authorization, 'Bearer t');
+      return Response.json({ products, filters: [{ id: 'taxonomy', options: [{ id: '10' }] }] });
+    }
+    if (url === 'https://view.publitas.com/folder-deze-week') return new Response('<html></html>');
+    if (url === 'https://view.publitas.com/folder-deze-week/spreads.json') {
+      return Response.json(Array.from({ length: 14 }, (_, i) => ({ pages: [{ number: i + 1, text: 'pagina ' + (i + 1), images: { at1000: `/p${i + 1}.jpg` } }] })));
+    }
+    if (/^https:\/\/view\.publitas\.com\/p\d+\.jpg$/.test(url)) return new Response(new Uint8Array([1, 2, 3]));
+    return net.fetchFn(url, options);
+  };
+  const sources = {
+    ah: { name: 'Albert Heijn', pages: ['ah-app'], fallback: [] },
+    vomar: { name: 'Vomar', pages: ['publitas:folder-deze-week', 'publitas:folder-volgende-week'], fallback: [] },
+  };
+  const { ok, report } = await run({ env: SETTINGS, fetchFn, sources, now: new Date('2026-12-06T08:00:00Z'), ...quiet });
+  assert.equal(ok, true);
+  assert.deepEqual([report.stores.ah.ok, report.stores.ah.count, report.stores.ah.source], [true, 5, 'AH app']);
+  assert.deepEqual([report.stores.vomar.ok, report.stores.vomar.source], [true, 'online folder']);
+  assert.equal(report.stores.vomar.tried[0].images, 14);
+  assert.equal(report.stores.vomar.tried[1].status, 404);
+  // Only the Vomar folder went to Gemini: 14 pages in two questions of at most 12 pictures.
+  assert.equal(net.sent.gemini.length, 2);
+  assert.match(net.sent.gemini[0].prompt, /12 pictures[\s\S]*--- page 12\npagina 12/);
+  assert.equal(net.sent.gemini[0].images, 12);
+  assert.equal(net.sent.gemini[1].images, 2);
+});
+
+test('daily check: a page without prices is not sent to Gemini', async () => {
+  const env = fakeEnv();
+  const net = fakeInternet({ env, pages: { 'https://dirk.test/a': 200 } });
+  const junk = '<html><body>' + '<p>Recepten en winkels</p>'.repeat(500) + '</body></html>';
+  const fetchFn = (url, options) => String(url) === 'https://ah.test/bonus' ? new Response(junk) : net.fetchFn(url, options);
+  const { report } = await run({ env: SETTINGS, fetchFn, sources: SOURCES, ...quiet });
+  assert.equal(report.stores.ah.ok, false);
+  assert.match(report.stores.ah.tried[0].skipped, /No acties/);
+  assert.equal(net.sent.gemini.length, 1);
 });

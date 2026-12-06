@@ -63,7 +63,7 @@
   .meal ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
   .status { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .status .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
-  .pill.ok b { color: var(--ok); } .pill.bad b { color: var(--bad); }
+  .pill.ok b { color: var(--ok); } .pill.bad b { color: var(--bad); } .pill.old b { color: #b7791f; }
   .empty { color: var(--muted); text-align: center; padding: 22px 10px; }
   .row { display: flex; gap: 8px; margin-bottom: 10px; }
   input[type="text"], input[type="password"], input[type="search"] {
@@ -236,8 +236,13 @@ import { canon, liveMatches } from '/match.js';
       for (const key of Object.keys(STORES)) {
         const s = r.stores[key];
         if (!s) continue;
-        status.append(el('span', { class: 'pill ' + (s.ok ? 'ok' : 'bad') },
-          el('b', {}, s.ok ? '✓ ' : '✕ '), STORES[key] + (s.ok ? ' · ' + (s.count || 0) : ' · not read')));
+        // ✓ read in the last check, ⚠ could not be read now (older acties are shown), ✕ nothing to show.
+        const kind = s.ok ? 'ok' : s.stale ? 'old' : 'bad';
+        const since = s.stale && s.readAt ? new Date(s.readAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+        status.append(el('span', { class: 'pill ' + kind },
+          el('b', {}, kind === 'ok' ? '✓ ' : kind === 'old' ? '⚠ ' : '✕ '),
+          STORES[key] + (kind === 'ok' ? ' · ' + (s.count || 0)
+            : kind === 'old' ? ' · ' + (s.count || 0) + ' (from ' + since + ')' : ' · not read')));
       }
     }
 
