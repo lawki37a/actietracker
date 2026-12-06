@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: actie-check
+  group: actie-probe
   cancel-in-progress: false
 
 jobs:
@@ -22,21 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Read the folders and match them with the list
+      - name: Probe
         env:
-          APP_URL: ${{ secrets.APP_URL }}
-          APP_PASSCODE: ${{ secrets.APP_PASSCODE }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-        run: node scripts/check.mjs
-      - name: Save the run report
-        if: always()
-        run: |
-          if [ -f data/last-run.json ]; then
-            git config user.name "actietracker-bot"
-            git config user.email "actietracker-bot@users.noreply.github.com"
-            git add data/last-run.json
-            git diff --cached --quiet || git commit -m "Run report $(date -u +%F)"
-            git push || true
-          fi
+        run: node scripts/probe.mjs
