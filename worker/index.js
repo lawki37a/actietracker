@@ -51,6 +51,28 @@ export function cleanItems(input) {
   return out;
 }
 
+// "Not this actie for this product" rules. Only kept for items that are still on the list.
+export function cleanBlocked(input, items) {
+  if (!Array.isArray(input)) return [];
+  const onList = new Set(items.map((i) => i.toLowerCase()));
+  const text = (v) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 160) : '');
+  const seen = new Set();
+  const out = [];
+  for (const raw of input) {
+    const item = text(raw?.item);
+    const word = text(raw?.word).toLowerCase();
+    const name = text(raw?.name).toLowerCase();
+    if (!onList.has(item.toLowerCase()) || (!word && !name)) continue;
+    const rule = word ? { item, word } : { item, name };
+    const key = JSON.stringify(rule).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(rule);
+    if (out.length >= 500) break;
+  }
+  return out;
+}
+
 async function readJson(env, key, fallback) {
   const value = await env.KV.get(key, 'json');
   return value ?? fallback;
@@ -79,9 +101,14 @@ async function handleApi(request, env, path) {
     } catch {
       return json({ error: 'Invalid data.' }, 400);
     }
+    const products = cleanItems(body?.products);
+    const meals = cleanItems(body?.meals);
+    // An older copy of the page does not send the rules: keep the saved ones then.
+    const before = await readJson(env, 'list', {});
     const list = {
-      products: cleanItems(body?.products),
-      meals: cleanItems(body?.meals),
+      products,
+      meals,
+      blocked: cleanBlocked(Array.isArray(body?.blocked) ? body.blocked : before.blocked, [...products, ...meals]),
       updatedAt: new Date().toISOString(),
     };
     await env.KV.put('list', JSON.stringify(list));
