@@ -9,7 +9,7 @@ that fit the products and meals your household usually buys, plus a few meal ide
 |---|---|---|
 | The app page | Add and delete products and meals, see matches and meal ideas | Cloudflare (free) |
 | The daily check | Reads the three folders every morning | GitHub Actions (free) |
-| Gemini Flash | Picks the acties out of the pages, matches them with your list, suggests meals | Google (free tier) |
+| Gemini Flash | Reads the Dirk page and the Vomar folder, matches the acties with your list, suggests meals | Google (free tier) |
 | Alerts | Phone notification when something new from your list is on actie | ntfy (free, optional) |
 
 The app is protected by a passcode you choose. Your list is stored at Cloudflare, not in this repository.
@@ -57,11 +57,16 @@ For phone alerts: install the **ntfy** app and subscribe to the same topic name 
 
 ## If something does not work
 
-- The app shows which stores were read (✓) and which were not (✕).
+- The app shows which stores were read (✓) and which were not (✕). A ⚠ means the store could not be read
+  in the last check, so its acties from the last good check are still shown (for at most a week).
 - `data/last-run.json` in this repository holds a short report of the last run
   (which pages were tried and what went wrong). It contains no list items and no passwords.
 - The pages that are read per store are in `sources.json`. If a store blocks the check,
   the next address in that list is used automatically.
+  - Albert Heijn: `ah-app` is the data behind the AH app (ah.nl itself blocks GitHub's servers). No AI needed.
+  - Vomar: `publitas:folder-deze-week` is the online folder that vomar.nl shows; Gemini reads the page pictures.
+  - Dirk: the aanbiedingen page on dirk.nl, read by Gemini.
+- The check only counts as failed (red in the Actions tab) when no store could be read or the matching failed.
 
 ## For developers
 
@@ -74,4 +79,4 @@ npm run deploy    # manual deploy with wrangler
 - `worker/index.js`: the small API and passcode check (Cloudflare Worker + KV).
 - `public/index.html`: the page.
 - `scripts/check.mjs`: the daily check. `scripts/lib.mjs`: helpers.
-- Optional repository variable `GEMINI_MODEL` pins a model; by default `gemini-flash-latest` is used.
+- Optional repository variable `GEMINI_MODEL` puts a model first; by default `gemini-flash-lite-latest` is used, with spares.

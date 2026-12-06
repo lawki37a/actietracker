@@ -75,6 +75,8 @@ export function parseJsonLoose(text) {
 
 const str = (v, max = 160) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
+const MAX_DEALS_PER_STORE = 600;
+
 // Keep only well-formed deals and attach the store.
 export function cleanDeals(input, store) {
   const list = Array.isArray(input) ? input : Array.isArray(input?.deals) ? input.deals : [];
@@ -95,7 +97,7 @@ export function cleanDeals(input, store) {
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(deal);
-    if (out.length >= 400) break;
+    if (out.length >= MAX_DEALS_PER_STORE) break;
   }
   return out;
 }
@@ -147,4 +149,89 @@ export function todayInAmsterdam(now = new Date()) {
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Amsterdam', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(now);
+}
+
+// "2026-12-07" in Amsterdam time, used to compare with the dates in store data.
+export function isoDateInAmsterdam(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(now);
+}
+
+const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+// "2026-12-07" -> "7 dec"
+export function shortDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}` : '';
+}
+
+const euro = (n) => (typeof n === 'number' && n > 0 ? '€ ' + n.toFixed(2).replace('.', ',') : '');
+
+// Albert Heijn's app data already has clean fields, so no AI is needed here.
+// Many products share one actie ("Alle Coca-Cola 1.5 literflessen"): one deal per actie.
+// Left out: permanent online bulk discounts, other shops (Etos, Gall & Gall) and acties outside this/next week.
+export function ahDeals(products, todayIso) {
+  const limit = new Date(Date.parse(todayIso) + 8 * 86_400_000).toISOString().slice(0, 10);
+  const groups = new Map();
+  for (const p of Array.isArray(products) ? products : []) {
+    if (!p || !p.isBonus || p.isInfiniteBonus || !p.bonusSegmentId) continue;
+    const name = str(p.bonusSegmentDescription).replace(/\*+$/, '').trim();
+    const offer = str(p.bonusMechanism || p.discountLabels?.[0]?.defaultDescription, 80);
+    if (!name || name === 'AHONLINE' || !offer || /volume voordeel/i.test(offer)) continue;
+    if (p.promotionType && !['NATIONAL', 'AHONLINE'].includes(p.promotionType)) continue;
+    const start = String(p.bonusStartDate || '');
+    const end = String(p.bonusEndDate || '');
+    if ((end && end < todayIso) || (start && start > limit)) continue;
+    const g = groups.get(p.bonusSegmentId) || { name, offer, start, end, prices: new Set(), titles: new Set() };
+    if (p.isBonusPrice && p.currentPrice) g.prices.add(p.currentPrice);
+    g.titles.add(str(p.title));
+    groups.set(p.bonusSegmentId, g);
+  }
+  // Acties that are valid today first, next week's after that.
+  const sorted = [...groups.values()].sort((a, b) => (a.start > todayIso) - (b.start > todayIso));
+  return sorted.map((g) => ({
+    name: g.name,
+    deal: g.offer.toLowerCase(),
+    // A price only when every product in the actie costs the same.
+    price: g.prices.size === 1 && g.titles.size === 1 ? euro([...g.prices][0]) : '',
+    from: shortDate(g.start),
+    until: shortDate(g.end),
+  }));
+}
+
+// The pages of an online folder (Publitas "spreads.json"): page number, its text layer and a picture.
+export function publitasPages(spreads, host = 'https://view.publitas.com') {
+  const out = [];
+  for (const spread of Array.isArray(spreads) ? spreads : []) {
+    for (const page of Array.isArray(spread?.pages) ? spread.pages : []) {
+      const image = page?.images?.at1000 || page?.images?.at800 || page?.images?.at1200 || '';
+      out.push({
+        number: page?.number ?? out.length + 1,
+        text: typeof page?.text === 'string' ? page.text.replace(/¤/g, '€').replace(/\n{2,}/g, '\n').trim() : '',
+        image: image ? new URL(image, host).href : '',
+      });
+    }
+  }
+  return out;
+}
+
+// How many price-like bits a text holds. A page without them holds no acties (menus, recipes).
+export function priceSignals(text) {
+  return (String(text).match(/€|\d[,.]\d{2}\b|\d\s?\+\s?\d\s+gratis|halve prijs|% korting/gi) || []).length;
+}
+
+const dealKey = (d) => [d.store, d.name, d.deal, d.price].join('|').toLowerCase();
+
+// Keep earlier matches and meal ideas pointing at the right acties after the list of acties changed.
+export function carryOver(previousResults, deals) {
+  const where = new Map(deals.map((d, i) => [dealKey(d), i]));
+  const move = (i) => {
+    const old = previousResults?.deals?.[i];
+    return old ? where.get(dealKey(old)) : undefined;
+  };
+  const matches = (previousResults?.matches || [])
+    .map((m) => ({ item: m.item, deal: move(m.deal) }))
+    .filter((m) => typeof m.item === 'string' && m.deal !== undefined);
+  const meals = (previousResults?.meals || []).map((meal) => ({
+    ...meal, uses: (meal.uses || []).map(move).filter((i) => i !== undefined),
+  }));
+  return { matches, meals };
 }
