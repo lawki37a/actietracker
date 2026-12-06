@@ -1,8 +1,62 @@
 {
-  "ranAt": "2026-12-06T17:52:25.716Z",
-  "stores": {},
-  "matching": null,
-  "saved": false,
+  "ranAt": "2026-12-06T18:04:29.740Z",
+  "stores": {
+    "ah": {
+      "ok": false,
+      "count": 0,
+      "tried": [
+        {
+          "url": "https://www.ah.nl/bonus",
+          "status": 403
+        },
+        {
+          "url": "https://www.ah.nl/bonus/volgende-week",
+          "status": 403
+        },
+        {
+          "url": "https://www.folderz.nl/winkels/albert-heijn/folders-aanbiedingen",
+          "status": 202,
+          "chars": 0
+        }
+      ]
+    },
+    "dirk": {
+      "ok": true,
+      "count": 118,
+      "tried": [
+        {
+          "url": "https://www.dirk.nl/aanbiedingen",
+          "status": 200,
+          "chars": 16116
+        }
+      ],
+      "source": "www.dirk.nl"
+    },
+    "vomar": {
+      "ok": false,
+      "count": 0,
+      "tried": [
+        {
+          "url": "https://www.vomar.nl/aanbiedingen",
+          "status": 200,
+          "chars": 250983
+        },
+        {
+          "url": "https://www.folderz.nl/winkels/vomar/aanbiedingen",
+          "status": 202,
+          "chars": 0
+        }
+      ]
+    }
+  },
+  "matching": {
+    "ok": true,
+    "matches": 0,
+    "meals": 0,
+    "newMatches": 0,
+    "skipped": "The list is empty."
+  },
+  "saved": true,
   "notified": false,
-  "error": "Could not reach the app: Unexpected token 'H', \"Hello world\" is not valid JSON"
+  "model": "gemini-flash-latest"
 }
