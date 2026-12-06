@@ -9,10 +9,11 @@
     "binding": "ASSETS"
   },
   // Storage for the product/meal list and the latest results.
-  // No id on purpose: Cloudflare creates the storage on the first deploy.
+  // Existing namespace "actietracker-kv".
   "kv_namespaces": [
     {
-      "binding": "KV"
+      "binding": "KV",
+      "id": "29c624373c0c4a58ba4a62e6539a124e"
     }
   ]
 }
