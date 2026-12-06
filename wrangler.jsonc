@@ -1,0 +1,18 @@
+{
+  // Cloudflare settings for the Actietracker app.
+  "name": "actietracker",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  // The page people see (public/index.html).
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  // Storage for the product/meal list and the latest results.
+  // No id on purpose: Cloudflare creates the storage on the first deploy.
+  "kv_namespaces": [
+    {
+      "binding": "KV"
+    }
+  ]
+}

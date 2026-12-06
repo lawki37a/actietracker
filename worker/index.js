@@ -1,0 +1,123 @@
+// Actietracker — Cloudflare Worker.
+// Serves the page and stores two things in KV:
+//   "list"    -> the products and meals the household usually buys/eats
+//   "results" -> the outcome of the latest folder check (written by the GitHub job)
+// Every /api/ call needs the passcode (Worker secret APP_PASSCODE).
+
+const MAX_ITEMS = 200;
+const MAX_ITEM_LENGTH = 80;
+const MAX_RESULTS_BYTES = 2_000_000;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    },
+  });
+
+// Compare two strings without leaking where they differ.
+function sameSecret(a, b) {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  }
+  return diff === 0;
+}
+
+function passcodeFrom(request) {
+  const header = request.headers.get('authorization') || '';
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+// Trim, drop empties and duplicates (case-insensitive), cap sizes.
+export function cleanItems(input) {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of input) {
+    if (typeof raw !== 'string') continue;
+    const item = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_ITEM_LENGTH);
+    const key = item.toLowerCase();
+    if (!item || seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+    if (out.length >= MAX_ITEMS) break;
+  }
+  return out;
+}
+
+async function readJson(env, key, fallback) {
+  const value = await env.KV.get(key, 'json');
+  return value ?? fallback;
+}
+
+async function handleApi(request, env, path) {
+  if (!env.APP_PASSCODE) {
+    return json({ error: 'Passcode is not set up yet (APP_PASSCODE secret missing).' }, 503);
+  }
+  if (!sameSecret(passcodeFrom(request), env.APP_PASSCODE)) {
+    return json({ error: 'Wrong passcode.' }, 401);
+  }
+
+  if (path === '/api/state' && request.method === 'GET') {
+    const [list, results] = await Promise.all([
+      readJson(env, 'list', { products: [], meals: [] }),
+      readJson(env, 'results', null),
+    ]);
+    return json({ list, results });
+  }
+
+  if (path === '/api/list' && request.method === 'PUT') {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'Invalid data.' }, 400);
+    }
+    const list = {
+      products: cleanItems(body?.products),
+      meals: cleanItems(body?.meals),
+      updatedAt: new Date().toISOString(),
+    };
+    await env.KV.put('list', JSON.stringify(list));
+    return json({ list });
+  }
+
+  if (path === '/api/results' && request.method === 'PUT') {
+    const text = await request.text();
+    if (text.length > MAX_RESULTS_BYTES) return json({ error: 'Results too large.' }, 413);
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return json({ error: 'Invalid data.' }, 400);
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json({ error: 'Invalid data.' }, 400);
+    }
+    await env.KV.put('results', JSON.stringify(body));
+    return json({ ok: true });
+  }
+
+  return json({ error: 'Not found.' }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/api/')) {
+      try {
+        return await handleApi(request, env, pathname);
+      } catch (err) {
+        return json({ error: 'Something went wrong on the server.' }, 500);
+      }
+    }
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+    return new Response('Not found', { status: 404 });
+  },
+};

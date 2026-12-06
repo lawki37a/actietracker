@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="robots" content="noindex">
+<title>Actietracker</title>
+<style>
+  :root {
+    --bg: #faf7f2; --card: #ffffff; --ink: #1f1a17; --muted: #6b625b;
+    --line: #e7e0d6; --accent: #c2410c; --accent-ink: #ffffff; --chip: #fdeedd;
+    --ok: #15803d; --bad: #b91c1c;
+    --ah: #0077c8; --dirk: #d81e05; --vomar: #e6007e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171412; --card: #221e1b; --ink: #f4eee8; --muted: #a79c92;
+      --line: #38312c; --accent: #f97316; --accent-ink: #1b1005; --chip: #3a2717;
+      --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    border-bottom: 1px solid var(--line); padding: 14px 16px 0;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    flex: 1; border: 0; background: none; color: var(--muted); font: inherit;
+    font-weight: 600; padding: 10px 4px; border-bottom: 3px solid transparent; cursor: pointer;
+  }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  main { padding: 16px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 22px 0 8px; }
+  h2:first-child { margin-top: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .deal { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: start; }
+  .deal .name { font-weight: 600; }
+  .deal .offer { color: var(--accent); font-weight: 700; text-align: right; white-space: nowrap; }
+  .deal .meta { grid-column: 1 / -1; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .store { font-size: 11px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 7px; }
+  .store.ah { background: var(--ah); } .store.dirk { background: var(--dirk); } .store.vomar { background: var(--vomar); }
+  .chip { background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--ink); }
+  .meal .title { font-weight: 700; }
+  .meal .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .meal ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+  .status { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .status .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+  .pill.ok b { color: var(--ok); } .pill.bad b { color: var(--bad); }
+  .empty { color: var(--muted); text-align: center; padding: 22px 10px; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input[type="text"], input[type="password"], input[type="search"] {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px;
+  }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 11px 16px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .btn.ghost { background: none; color: var(--muted); font-weight: 600; padding: 6px 8px; }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 4px 4px 14px; margin-bottom: 6px; }
+  .items button { border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
+  .items button:hover { color: var(--bad); }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+  .msg { color: var(--bad); font-size: 14px; min-height: 20px; margin: 6px 0; }
+  details { margin-top: 18px; }
+  summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+  [hidden] { display: none !important; }
+  #login { max-width: 420px; margin: 12vh auto 0; padding: 0 16px; }
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <h1>Actie<span>tracker</span></h1>
+  <p class="sub">Enter your passcode to open the app.</p>
+  <form id="loginForm" class="row">
+    <input id="passcode" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required>
+    <button class="btn" type="submit">Open</button>
+  </form>
+  <p id="loginMsg" class="msg" role="alert"></p>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="wrap">
+      <h1>Actie<span>tracker</span></h1>
+      <p id="updated" class="sub">Loading…</p>
+      <nav role="tablist">
+        <button role="tab" id="tabDeals" aria-selected="true" aria-controls="deals">Acties</button>
+        <button role="tab" id="tabList" aria-selected="false" aria-controls="list">My list</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="deals" role="tabpanel" aria-labelledby="tabDeals">
+      <div id="status" class="status"></div>
+      <h2>Matches with your list</h2>
+      <div id="matches"></div>
+      <h2>Meal ideas</h2>
+      <div id="meals"></div>
+      <details id="allWrap">
+        <summary id="allSummary">All acties</summary>
+        <div class="row"><input id="search" type="search" placeholder="Search all acties, e.g. kip" aria-label="Search all acties"></div>
+        <div id="all"></div>
+      </details>
+    </section>
+
+    <section id="list" role="tabpanel" aria-labelledby="tabList" hidden>
+      <p class="hint">You only get alerts for what is on these lists. Changes are used at the next daily check.</p>
+      <p id="listMsg" class="msg" role="alert"></p>
+
+      <h2>Products we usually buy</h2>
+      <form class="row" data-kind="products">
+        <input type="text" maxlength="80" placeholder="e.g. kipfilet, yoghurt, koffie" aria-label="Add a product" required>
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <ul id="products" class="items"></ul>
+
+      <h2>Meals we often eat</h2>
+      <form class="row" data-kind="meals">
+        <input type="text" maxlength="80" placeholder="e.g. pasta bolognese" aria-label="Add a meal" required>
+        <button class="btn" type="submit">Add</button>
+      </form>
+      <ul id="mealList" class="items"></ul>
+
+      <p style="margin-top:26px"><button id="logout" class="btn ghost" type="button">Lock app on this device</button></p>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const STORES = { ah: 'Albert Heijn', dirk: 'Dirk', vomar: 'Vomar' };
+  let passcode = '';
+  let state = { list: { products: [], meals: [] }, results: null };
+
+  // The passcode is remembered on this device only.
+  const store = {
+    get() { try { return localStorage.getItem('actietracker.passcode') || ''; } catch { return ''; } },
+    set(v) { try { localStorage.setItem('actietracker.passcode', v); } catch {} },
+    clear() { try { localStorage.removeItem('actietracker.passcode'); } catch {} },
+  };
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'class') node.className = v; else node.setAttribute(k, v);
+    }
+    for (const c of children) if (c != null && c !== '') node.append(c);
+    return node;
+  }
+
+  async function api(path, options = {}) {
+    const res = await fetch(path, {
+      ...options,
+      headers: { authorization: 'Bearer ' + passcode, 'content-type': 'application/json', ...(options.headers || {}) },
+    });
+    let data = null;
+    try { data = await res.json(); } catch {}
+    if (!res.ok) {
+      const err = new Error((data && data.error) || 'Request failed.');
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function showLogin(message) {
+    $('app').hidden = true;
+    $('login').hidden = false;
+    $('loginMsg').textContent = message || '';
+    $('passcode').focus();
+  }
+
+  async function load() {
+    try {
+      state = await api('/api/state');
+      state.list = state.list || { products: [], meals: [] };
+      $('login').hidden = true;
+      $('app').hidden = false;
+      render();
+    } catch (err) {
+      if (err.status === 401) { store.clear(); showLogin(passcode ? 'Wrong passcode.' : ''); }
+      else showLogin(err.message);
+    }
+  }
+
+  function validText(d) {
+    if (d.from && d.until) return d.from + ' – ' + d.until;
+    if (d.until) return 'until ' + d.until;
+    if (d.from) return 'from ' + d.from;
+    return '';
+  }
+
+  function dealCard(d, matchedItem) {
+    return el('div', { class: 'card deal' },
+      el('div', { class: 'name' }, d.name || ''),
+      el('div', { class: 'offer' }, d.deal || d.price || ''),
+      el('div', { class: 'meta' },
+        el('span', { class: 'store ' + d.store }, STORES[d.store] || d.store || ''),
+        d.deal && d.price ? el('span', {}, d.price) : null,
+        validText(d) ? el('span', {}, validText(d)) : null,
+        matchedItem ? el('span', { class: 'chip' }, matchedItem) : null));
+  }
+
+  function renderDeals() {
+    const r = state.results;
+    const hasList = state.list.products.length + state.list.meals.length > 0;
+    $('updated').textContent = r && r.updatedAt
+      ? 'Last check: ' + new Date(r.updatedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      : 'No check has run yet.';
+
+    const status = $('status');
+    status.replaceChildren();
+    if (r && r.stores) {
+      for (const key of Object.keys(STORES)) {
+        const s = r.stores[key];
+        if (!s) continue;
+        status.append(el('span', { class: 'pill ' + (s.ok ? 'ok' : 'bad') },
+          el('b', {}, s.ok ? '✓ ' : '✕ '), STORES[key] + (s.ok ? ' · ' + (s.count || 0) : ' · not read')));
+      }
+    }
+
+    const deals = (r && r.deals) || [];
+    const matches = $('matches');
+    matches.replaceChildren();
+    const found = ((r && r.matches) || []).filter((m) => deals[m.deal]);
+    if (!found.length) {
+      matches.append(el('p', { class: 'empty' },
+        !hasList ? 'Add products or meals under “My list” first.'
+          : !r ? 'The first check has not run yet.'
+          : 'Nothing from your list is on actie right now.'));
+    } else {
+      for (const m of found) matches.append(dealCard(deals[m.deal], m.item));
+    }
+
+    const meals = $('meals');
+    meals.replaceChildren();
+    const ideas = (r && r.meals) || [];
+    if (!ideas.length) {
+      meals.append(el('p', { class: 'empty' }, 'No meal ideas yet.'));
+    } else {
+      for (const idea of ideas) {
+        const uses = (idea.uses || []).map((i) => deals[i]).filter(Boolean);
+        meals.append(el('div', { class: 'card meal' },
+          el('div', { class: 'title' }, idea.title || ''),
+          idea.why ? el('div', { class: 'why' }, idea.why) : null,
+          uses.length ? el('ul', {}, ...uses.map((d) =>
+            el('li', {}, d.name + ' — ' + (d.deal || d.price || '') + ' (' + (STORES[d.store] || d.store) + ')'))) : null));
+      }
+    }
+
+    $('allWrap').hidden = !deals.length;
+    $('allSummary').textContent = 'All acties (' + deals.length + ')';
+    renderAll();
+  }
+
+  function renderAll() {
+    const deals = (state.results && state.results.deals) || [];
+    const q = $('search').value.trim().toLowerCase();
+    const box = $('all');
+    box.replaceChildren();
+    const hits = q ? deals.filter((d) => (d.name || '').toLowerCase().includes(q)) : deals;
+    for (const d of hits.slice(0, 80)) box.append(dealCard(d));
+    if (!hits.length) box.append(el('p', { class: 'empty' }, 'No acties found for “' + q + '”.'));
+    else if (hits.length > 80) box.append(el('p', { class: 'empty' }, 'Showing 80 of ' + hits.length + '. Search to narrow down.'));
+  }
+
+  function renderList() {
+    for (const [kind, id] of [['products', 'products'], ['meals', 'mealList']]) {
+      const ul = $(id);
+      ul.replaceChildren();
+      const items = state.list[kind] || [];
+      if (!items.length) ul.append(el('p', { class: 'empty' }, 'Nothing here yet.'));
+      items.forEach((name, index) => {
+        const del = el('button', { type: 'button', 'aria-label': 'Delete ' + name }, '×');
+        del.addEventListener('click', () => saveList(kind, items.filter((_, i) => i !== index)));
+        ul.append(el('li', {}, el('span', {}, name), del));
+      });
+    }
+  }
+
+  function render() { renderDeals(); renderList(); }
+
+  async function saveList(kind, items) {
+    const previous = state.list;
+    state.list = { ...state.list, [kind]: items };
+    renderList();
+    $('listMsg').textContent = '';
+    try {
+      const saved = await api('/api/list', {
+        method: 'PUT',
+        body: JSON.stringify({ products: state.list.products, meals: state.list.meals }),
+      });
+      state.list = saved.list;
+    } catch (err) {
+      state.list = previous;
+      $('listMsg').textContent = 'Could not save: ' + err.message;
+    }
+    render();
+  }
+
+  // Events
+  $('loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    passcode = $('passcode').value.trim();
+    store.set(passcode);
+    $('passcode').value = '';
+    load();
+  });
+
+  for (const form of document.querySelectorAll('form[data-kind]')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector('input');
+      const value = input.value.replace(/\s+/g, ' ').trim();
+      const kind = form.dataset.kind;
+      const items = state.list[kind] || [];
+      input.value = '';
+      if (!value) return;
+      if (items.some((i) => i.toLowerCase() === value.toLowerCase())) {
+        $('listMsg').textContent = '“' + value + '” is already on the list.';
+        return;
+      }
+      saveList(kind, [...items, value]);
+    });
+  }
+
+  function selectTab(which) {
+    const dealsOn = which === 'deals';
+    $('tabDeals').setAttribute('aria-selected', String(dealsOn));
+    $('tabList').setAttribute('aria-selected', String(!dealsOn));
+    $('deals').hidden = !dealsOn;
+    $('list').hidden = dealsOn;
+  }
+  $('tabDeals').addEventListener('click', () => selectTab('deals'));
+  $('tabList').addEventListener('click', () => selectTab('list'));
+  $('search').addEventListener('input', renderAll);
+  $('logout').addEventListener('click', () => { store.clear(); passcode = ''; showLogin(''); });
+
+  passcode = store.get();
+  if (passcode) load(); else showLogin('');
+})();
+</script>
+</body>
+</html>
