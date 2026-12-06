@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c2410c">
+<meta name="theme-color" content="#fbf6ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161311" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,16 +15,20 @@
 <title>Actietracker</title>
 <style>
   :root {
-    --bg: #faf7f2; --card: #ffffff; --ink: #1f1a17; --muted: #6b625b;
-    --line: #e7e0d6; --accent: #c2410c; --accent-ink: #ffffff; --chip: #fdeedd;
-    --ok: #15803d; --bad: #b91c1c;
+    --bg: #fbf6ef; --card: #ffffff; --sunk: #f4ede3; --ink: #1f1a17; --muted: #75695f;
+    --line: #ece3d7; --accent: #c2410c; --accent-soft: #fde7d6; --accent-ink: #ffffff;
+    --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
     --ah: #0077c8; --dirk: #d81e05; --vomar: #e6007e;
+    --shadow: 0 1px 2px rgba(60, 35, 15, .06), 0 4px 14px rgba(60, 35, 15, .06);
+    --r: 18px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #171412; --card: #221e1b; --ink: #f4eee8; --muted: #a79c92;
-      --line: #38312c; --accent: #f97316; --accent-ink: #1b1005; --chip: #3a2717;
-      --ok: #4ade80; --bad: #f87171;
+      --bg: #161311; --card: #211d1a; --sunk: #1b1815; --ink: #f5efe9; --muted: #a99d93;
+      --line: #342d28; --accent: #f97316; --accent-soft: #3b2414; --accent-ink: #1b1005;
+      --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+      --ah: #3aa0ea; --dirk: #ff5a44; --vomar: #ff4fae;
+      --shadow: none;
     }
   }
   * { box-sizing: border-box; }
@@ -31,82 +36,187 @@
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
   }
-  header {
-    position: sticky; top: 0; z-index: 5; background: var(--bg);
-    border-bottom: 1px solid var(--line); padding: 14px 16px 0;
-  }
+  button { font: inherit; color: inherit; cursor: pointer; }
   .wrap { max-width: 640px; margin: 0 auto; }
-  h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
-  h1 span { color: var(--accent); }
-  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 10px; }
-  nav { display: flex; gap: 4px; }
-  nav button {
-    flex: 1; border: 0; background: none; color: var(--muted); font: inherit;
-    font-weight: 600; padding: 10px 4px; border-bottom: 3px solid transparent; cursor: pointer;
-  }
-  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-  main { padding: 16px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 22px 0 8px; }
-  h2:first-child { margin-top: 0; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
-  .deal { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: start; }
-  .deal .name { font-weight: 600; }
-  .deal .offer { color: var(--accent); font-weight: 700; text-align: right; white-space: nowrap; }
-  .deal .meta { grid-column: 1 / -1; color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .store { font-size: 11px; font-weight: 700; color: #fff; border-radius: 6px; padding: 1px 7px; }
-  .store.ah { background: var(--ah); } .store.dirk { background: var(--dirk); } .store.vomar { background: var(--vomar); }
-  .deal { position: relative; }
-  .deal .no { position: absolute; top: 2px; right: 2px; border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
-  .deal.match .offer { margin-right: 30px; }
-  .chip { background: var(--chip); border-radius: 999px; padding: 1px 9px; font-size: 12px; color: var(--ink); }
-  .meal .title { font-weight: 700; }
-  .meal .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
-  .meal ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
-  .status { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-  .status .pill { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
-  .pill.ok b { color: var(--ok); } .pill.bad b { color: var(--bad); } .pill.old b { color: #b7791f; }
-  .empty { color: var(--muted); text-align: center; padding: 22px 10px; }
-  .row { display: flex; gap: 8px; margin-bottom: 10px; }
-  input[type="text"], input[type="password"], input[type="search"] {
-    flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--card);
-    border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px;
-  }
-  input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 11px 16px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
-  .btn.ghost { background: none; color: var(--muted); font-weight: 600; padding: 6px 8px; }
-  .items { list-style: none; margin: 0; padding: 0; }
-  .items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px 4px 4px 14px; margin-bottom: 6px; }
-  .items button { border: 0; background: none; color: var(--muted); font-size: 20px; line-height: 1; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; }
-  .items button:hover { color: var(--bad); }
-  .hint { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
-  .msg { color: var(--bad); font-size: 14px; min-height: 20px; margin: 6px 0; }
-  details { margin-top: 18px; }
-  summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
   [hidden] { display: none !important; }
-  #login { max-width: 420px; margin: 12vh auto 0; padding: 0 16px; }
+  input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Brand */
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 22px; height: 22px; }
+  h1 { margin: 0; font-size: 21px; line-height: 1.1; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin: 1px 0 0; }
+
+  /* Header + tabs */
+  header {
+    position: sticky; top: 0; z-index: 5; padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav { display: flex; gap: 4px; margin-top: 12px; padding: 4px; background: var(--sunk); border: 1px solid var(--line); border-radius: 14px; }
+  nav button {
+    flex: 1; border: 0; background: none; color: var(--muted); font-weight: 650; font-size: 15px;
+    padding: 8px 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  nav button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+  .count { font-size: 12px; font-weight: 700; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 7px; min-width: 20px; line-height: 20px; }
+
+  main { padding: 16px; }
+
+  /* Section titles */
+  .sec { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 2px 10px; }
+  .sec:first-child { margin-top: 4px; }
+  h2 { font-size: 18px; letter-spacing: -0.01em; margin: 0; }
+  .sec small { color: var(--muted); font-size: 13px; }
+
+  /* Overview: store status */
+  .stores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .st { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 9px; box-shadow: var(--shadow); min-width: 0; }
+  .st .top { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st .n { font-size: 22px; font-weight: 750; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .st .state { font-size: 12px; color: var(--muted); }
+  .st.ok .state { color: var(--ok); } .st.old .state { color: var(--warn); } .st.bad .state { color: var(--bad); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--muted); }
+  .dot.ah { background: var(--ah); } .dot.dirk { background: var(--dirk); } .dot.vomar { background: var(--vomar); }
+
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+  .empty { color: var(--muted); text-align: center; padding: 22px 16px; font-size: 15px; }
+  .empty .big { font-size: 28px; display: block; margin-bottom: 4px; }
+
+  /* Match card */
+  .match { position: relative; display: flex; gap: 12px; padding: 14px 12px 14px 16px; margin-bottom: 10px; overflow: hidden; }
+  .match::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--muted); }
+  .match.ah::before { background: var(--ah); } .match.dirk::before { background: var(--dirk); } .match.vomar::before { background: var(--vomar); }
+  .match .body { flex: 1; min-width: 0; }
+  .match .name { font-weight: 650; font-size: 16px; line-height: 1.3; }
+  .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 6px; color: var(--muted); font-size: 13px; }
+  .for { background: var(--accent-soft); color: var(--accent); font-weight: 650; border-radius: 999px; padding: 1px 9px; font-size: 12px; }
+  .sticker {
+    align-self: flex-start; flex: none; max-width: 42%; text-align: center; background: var(--accent); color: var(--accent-ink);
+    font-weight: 800; font-size: 14px; line-height: 1.2; padding: 7px 10px; border-radius: 10px; transform: rotate(-2deg);
+    box-shadow: 0 2px 0 rgba(0,0,0,.12); overflow-wrap: anywhere;
+  }
+  .no { flex: none; align-self: flex-start; margin: -6px -4px 0 -6px; border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; width: 36px; height: 36px; border-radius: 10px; }
+  .no:hover { background: var(--sunk); color: var(--bad); }
+
+  /* Meal ideas */
+  .meal { padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 12px; }
+  .meal .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); display: grid; place-items: center; font-size: 20px; }
+  .meal .title { font-weight: 700; font-size: 16px; line-height: 1.3; }
+  .meal .why { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .uses { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .uses li { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .uses .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .uses .off { color: var(--accent); font-weight: 700; white-space: nowrap; font-size: 13px; }
+
+  /* All acties */
+  details.all { margin-top: 26px; }
+  details.all > summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px; font-weight: 650; border-radius: var(--r);
+  }
+  details.all > summary::-webkit-details-marker { display: none; }
+  details.all > summary::after { content: "›"; font-size: 22px; color: var(--muted); transition: transform .15s; line-height: 1; }
+  details.all[open] > summary::after { transform: rotate(90deg); }
+  details.all[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-bottom: 1px solid var(--line); }
+  .allbody { padding: 12px; }
+  .search { position: relative; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+  .search input[type="search"] { padding-left: 38px; }
+  .filters { display: flex; gap: 6px; margin: 10px 0 6px; overflow-x: auto; scrollbar-width: none; }
+  .filters button {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card);
+    border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--muted);
+  }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .rows li:last-child { border-bottom: 0; }
+  .rows .dot { align-self: center; }
+  .rows .nm { font-size: 15px; min-width: 0; }
+  .rows .off { color: var(--accent); font-weight: 750; font-size: 14px; text-align: right; max-width: 11em; }
+  .rows .meta { grid-column: 2 / -1; margin-top: 0; font-size: 12px; }
+  .more { color: var(--muted); text-align: center; font-size: 13px; padding: 10px 0 4px; }
+
+  /* Inputs + buttons */
+  .row { display: flex; gap: 8px; }
+  input[type="text"], input[type="password"], input[type="search"] {
+    flex: 1; width: 100%; min-width: 0; font: inherit; color: var(--ink); background: var(--sunk);
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; -webkit-appearance: none; appearance: none;
+  }
+  input::placeholder { color: var(--muted); opacity: .8; }
+  input:focus { background: var(--card); }
+  .btn { font-weight: 700; border: 0; border-radius: 12px; padding: 11px 16px; background: var(--accent); color: var(--accent-ink); }
+  .btn:active { transform: translateY(1px); }
+  .btn.ghost { background: none; color: var(--muted); font-weight: 600; padding: 10px 12px; border: 1px solid var(--line); }
+
+  /* My list */
+  .hint { color: var(--muted); font-size: 14px; margin: 4px 2px 0; }
+  .msg { color: var(--bad); font-size: 14px; min-height: 0; margin: 8px 2px; }
+  .msg:empty { margin: 0; }
+  .panel { padding: 14px; margin-top: 14px; }
+  .panel h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .panel h2 .ic { font-size: 18px; }
+  .panel .hint { margin: 0 0 12px; font-size: 13px; }
+  .chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { display: inline-flex; align-items: center; gap: 2px; background: var(--sunk); border: 1px solid var(--line); border-radius: 999px; padding: 2px 2px 2px 12px; font-size: 15px; max-width: 100%; }
+  .chips li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips button { border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; width: 32px; height: 32px; border-radius: 999px; flex: none; }
+  .chips button:hover { color: var(--bad); background: var(--card); }
+  .chips .empty { padding: 6px 2px; text-align: left; font-size: 14px; background: none; border: 0; }
+  .panel.quiet { background: var(--sunk); box-shadow: none; }
+  .panel.quiet .chips li { background: var(--card); }
+  .foot { margin-top: 28px; text-align: center; }
+
+  /* Login */
+  #login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+  .login-card { width: 100%; max-width: 380px; padding: 28px 22px 22px; text-align: center; }
+  .login-card .logo { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 14px; }
+  .login-card .logo svg { width: 38px; height: 38px; }
+  .login-card h1 { font-size: 26px; }
+  .login-card .sub { margin: 4px 0 18px; font-size: 14px; }
+  .login-card .msg { text-align: center; }
 </style>
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="#fff"/><path d="M16.5 7.5l-9 9" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.3" cy="8.3" r="1.9" fill="none" stroke="#c2410c" stroke-width="1.6"/><circle cx="15.7" cy="15.7" r="1.9" fill="none" stroke="#c2410c" stroke-width="1.6"/></symbol>
+</svg>
+
 <section id="login" hidden>
-  <h1>Actie<span>tracker</span></h1>
-  <p class="sub">Enter your passcode to open the app.</p>
-  <form id="loginForm" class="row">
-    <input id="passcode" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required>
-    <button class="btn" type="submit">Open</button>
-  </form>
-  <p id="loginMsg" class="msg" role="alert"></p>
+  <div class="card login-card">
+    <div class="logo"><svg><use href="#mark"/></svg></div>
+    <h1>Actie<span>tracker</span></h1>
+    <p class="sub">Enter your passcode to open the app.</p>
+    <form id="loginForm" class="row">
+      <input id="passcode" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required>
+      <button class="btn" type="submit">Open</button>
+    </form>
+    <p id="loginMsg" class="msg" role="alert"></p>
+  </div>
 </section>
 
 <div id="app" hidden>
   <header>
     <div class="wrap">
-      <h1>Actie<span>tracker</span></h1>
-      <p id="updated" class="sub">Loading…</p>
+      <div class="brand">
+        <div class="logo"><svg><use href="#mark"/></svg></div>
+        <div>
+          <h1>Actie<span>tracker</span></h1>
+          <p id="updated" class="sub">Loading…</p>
+        </div>
+      </div>
       <nav role="tablist">
-        <button role="tab" id="tabDeals" aria-selected="true" aria-controls="deals">Acties</button>
+        <button role="tab" id="tabDeals" aria-selected="true" aria-controls="deals">Acties <span id="matchCount" class="count" hidden></span></button>
         <button role="tab" id="tabList" aria-selected="false" aria-controls="list">My list</button>
       </nav>
     </div>
@@ -114,43 +224,58 @@
 
   <main class="wrap">
     <section id="deals" role="tabpanel" aria-labelledby="tabDeals">
-      <div id="status" class="status"></div>
-      <h2>Matches with your list</h2>
+      <div id="status" class="stores"></div>
+
+      <div class="sec"><h2>On your list</h2><small id="matchNote"></small></div>
       <div id="matches"></div>
-      <h2>Meal ideas</h2>
+
+      <div class="sec"><h2>Meal ideas</h2></div>
       <div id="meals"></div>
-      <details id="allWrap">
+
+      <details id="allWrap" class="card all">
         <summary id="allSummary">All acties</summary>
-        <div class="row"><input id="search" type="search" placeholder="Search all acties, e.g. kip" aria-label="Search all acties"></div>
-        <div id="all"></div>
+        <div class="allbody">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="search" type="search" placeholder="Search, e.g. kip" aria-label="Search all acties">
+          </div>
+          <div id="filters" class="filters" role="group" aria-label="Filter by store"></div>
+          <ul id="all" class="rows"></ul>
+        </div>
       </details>
     </section>
 
     <section id="list" role="tabpanel" aria-labelledby="tabList" hidden>
-      <p class="hint">You only get alerts for what is on these lists. New products show up here at once; meals and smarter matches are refreshed at the next daily check.</p>
+      <p class="hint">You only get alerts for what is on these lists. New products match at once; meals and smarter matches are refreshed at the next daily check.</p>
       <p id="listMsg" class="msg" role="alert"></p>
 
-      <h2>Products we usually buy</h2>
-      <form class="row" data-kind="products">
-        <input type="text" maxlength="80" placeholder="e.g. kipfilet, yoghurt, koffie" aria-label="Add a product" required>
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <ul id="products" class="items"></ul>
-
-      <h2>Meals we often eat</h2>
-      <form class="row" data-kind="meals">
-        <input type="text" maxlength="80" placeholder="e.g. pasta bolognese" aria-label="Add a meal" required>
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <ul id="mealList" class="items"></ul>
-
-      <div id="blockedWrap" hidden>
-        <h2>Matches you removed</h2>
-        <p class="hint">Tap × on a match to remove it. The rule is kept here; delete it to see those acties again.</p>
-        <ul id="blocked" class="items"></ul>
+      <div class="card panel">
+        <h2><span class="ic" aria-hidden="true">🛒</span>Products we usually buy</h2>
+        <p class="hint">Short words work best: kipfilet, yoghurt, koffie.</p>
+        <form class="row" data-kind="products">
+          <input type="text" maxlength="80" placeholder="Add a product" aria-label="Add a product" required>
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <ul id="products" class="chips"></ul>
       </div>
 
-      <p style="margin-top:26px"><button id="logout" class="btn ghost" type="button">Lock app on this device</button></p>
+      <div class="card panel">
+        <h2><span class="ic" aria-hidden="true">🍲</span>Meals we often eat</h2>
+        <p class="hint">Used for the meal ideas, e.g. pasta bolognese.</p>
+        <form class="row" data-kind="meals">
+          <input type="text" maxlength="80" placeholder="Add a meal" aria-label="Add a meal" required>
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <ul id="mealList" class="chips"></ul>
+      </div>
+
+      <div id="blockedWrap" class="card panel quiet" hidden>
+        <h2><span class="ic" aria-hidden="true">🚫</span>Matches you removed</h2>
+        <p class="hint">Tap × on a match to hide it. Delete a rule here to see those acties again.</p>
+        <ul id="blocked" class="chips"></ul>
+      </div>
+
+      <div class="foot"><button id="logout" class="btn ghost" type="button">Lock app on this device</button></div>
     </section>
   </main>
 </div>
@@ -160,8 +285,10 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
 (() => {
   const $ = (id) => document.getElementById(id);
   const STORES = { ah: 'Albert Heijn', dirk: 'Dirk', vomar: 'Vomar' };
+  const MEAL_ICONS = ['🍝', '🥘', '🍛', '🥗', '🍲', '🌮'];
   let passcode = '';
   let state = { list: { products: [], meals: [] }, results: null };
+  let storeFilter = '';
 
   // The passcode is remembered on this device only.
   const store = {
@@ -221,47 +348,49 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     return '';
   }
 
-  function dealCard(d, matchedItem) {
-    return el('div', { class: 'card deal' },
-      el('div', { class: 'name' }, d.name || ''),
-      el('div', { class: 'offer' }, d.deal || d.price || ''),
-      el('div', { class: 'meta' },
-        el('span', { class: 'store ' + d.store }, STORES[d.store] || d.store || ''),
-        d.deal && d.price ? el('span', {}, d.price) : null,
-        validText(d) ? el('span', {}, validText(d)) : null,
-        matchedItem ? el('span', { class: 'chip' }, matchedItem) : null));
-  }
+  const storeTag = (key) => el('span', { class: 'tag' }, el('span', { class: 'dot ' + key }), STORES[key] || key || '');
 
   // A match card has a × to say "this is not what I mean"; the rule is remembered.
   function matchCard(d, item) {
-    const card = dealCard(d, item);
-    card.classList.add('match');
     const no = el('button', { class: 'no', type: 'button', 'aria-label': 'Not a match for ' + item }, '×');
     no.addEventListener('click', () => saveList('blocked', [...(state.list.blocked || []), blockRule(d, item)]));
-    card.append(no);
-    return card;
+    const offer = d.deal || d.price || '';
+    return el('div', { class: 'card match ' + (d.store || '') },
+      el('div', { class: 'body' },
+        el('div', { class: 'name' }, d.name || ''),
+        el('div', { class: 'meta' },
+          storeTag(d.store),
+          d.deal && d.price ? el('span', {}, d.price) : null,
+          validText(d) ? el('span', {}, validText(d)) : null,
+          el('span', { class: 'for' }, item))),
+      offer ? el('div', { class: 'sticker' }, offer) : null,
+      no);
+  }
+
+  function empty(icon, text) {
+    return el('div', { class: 'card empty' }, el('span', { class: 'big', 'aria-hidden': 'true' }, icon), text);
   }
 
   function renderDeals() {
     const r = state.results;
     const hasList = state.list.products.length + state.list.meals.length > 0;
     $('updated').textContent = r && r.updatedAt
-      ? 'Last check: ' + new Date(r.updatedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      ? 'Checked ' + new Date(r.updatedAt).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
       : 'No check has run yet.';
 
     const status = $('status');
     status.replaceChildren();
+    status.hidden = !(r && r.stores);
     if (r && r.stores) {
       for (const key of Object.keys(STORES)) {
-        const s = r.stores[key];
-        if (!s) continue;
-        // ✓ read in the last check, ⚠ could not be read now (older acties are shown), ✕ nothing to show.
+        const s = r.stores[key] || { ok: false };
+        // ok: read in the last check · old: could not be read now, older acties are shown · bad: nothing to show.
         const kind = s.ok ? 'ok' : s.stale ? 'old' : 'bad';
         const since = s.stale && s.readAt ? new Date(s.readAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
-        status.append(el('span', { class: 'pill ' + kind },
-          el('b', {}, kind === 'ok' ? '✓ ' : kind === 'old' ? '⚠ ' : '✕ '),
-          STORES[key] + (kind === 'ok' ? ' · ' + (s.count || 0)
-            : kind === 'old' ? ' · ' + (s.count || 0) + ' (from ' + since + ')' : ' · not read')));
+        status.append(el('div', { class: 'st ' + kind },
+          el('div', { class: 'top' }, el('span', { class: 'dot ' + key }), STORES[key]),
+          el('div', { class: 'n' }, kind === 'bad' ? '–' : String(s.count || 0)),
+          el('div', { class: 'state' }, kind === 'ok' ? '✓ up to date' : kind === 'old' ? '⚠ from ' + since : '✕ not read')));
       }
     }
 
@@ -275,11 +404,13 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products, blocked)]
       .filter((m) => deals[m.deal] && onList.has(m.item) && !isBlocked(deals[m.deal], m.item, blocked))
       .filter((m) => { const k = m.item + '|' + m.deal; if (seen.has(k)) return false; seen.add(k); return true; });
+    $('matchCount').hidden = !found.length;
+    $('matchCount').textContent = found.length;
+    $('matchNote').textContent = found.length ? found.length + (found.length === 1 ? ' actie' : ' acties') : '';
     if (!found.length) {
-      matches.append(el('p', { class: 'empty' },
-        !hasList ? 'Add products or meals under “My list” first.'
-          : !r ? 'The first check has not run yet.'
-          : 'Nothing from your list is on actie right now.'));
+      matches.append(!hasList ? empty('📝', 'Add products or meals under “My list” first.')
+        : !r ? empty('⏳', 'The first check has not run yet.')
+        : empty('🔍', 'Nothing from your list is on actie right now.'));
     } else {
       for (const m of found) matches.append(matchCard(deals[m.deal], m.item));
     }
@@ -288,33 +419,67 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     meals.replaceChildren();
     const ideas = (r && r.meals) || [];
     if (!ideas.length) {
-      meals.append(el('p', { class: 'empty' }, 'No meal ideas yet.'));
+      meals.append(empty('🍽️', 'No meal ideas yet.'));
     } else {
-      for (const idea of ideas) {
+      ideas.forEach((idea, n) => {
         const uses = (idea.uses || []).map((i) => deals[i]).filter(Boolean);
         meals.append(el('div', { class: 'card meal' },
-          el('div', { class: 'title' }, idea.title || ''),
-          idea.why ? el('div', { class: 'why' }, idea.why) : null,
-          uses.length ? el('ul', {}, ...uses.map((d) =>
-            el('li', {}, d.name + ' — ' + (d.deal || d.price || '') + ' (' + (STORES[d.store] || d.store) + ')'))) : null));
-      }
+          el('div', { class: 'ic', 'aria-hidden': 'true' }, MEAL_ICONS[n % MEAL_ICONS.length]),
+          el('div', { style: 'flex:1;min-width:0' },
+            el('div', { class: 'title' }, idea.title || ''),
+            idea.why ? el('div', { class: 'why' }, idea.why) : null,
+            uses.length ? el('ul', { class: 'uses' }, ...uses.map((d) =>
+              el('li', { title: STORES[d.store] || d.store || '' },
+                el('span', { class: 'dot ' + d.store }),
+                el('span', { class: 'what' }, d.name || ''),
+                el('span', { class: 'off' }, d.deal || d.price || '')))) : null)));
+      });
     }
 
     $('allWrap').hidden = !deals.length;
-    $('allSummary').textContent = 'All acties (' + deals.length + ')';
+    $('allSummary').textContent = 'All acties this week (' + deals.length + ')';
+    renderFilters();
     renderAll();
   }
 
-  function renderAll() {
+  function renderFilters() {
     const deals = (state.results && state.results.deals) || [];
+    const box = $('filters');
+    box.replaceChildren();
+    for (const key of ['', ...Object.keys(STORES)]) {
+      const n = key ? deals.filter((d) => d.store === key).length : deals.length;
+      if (key && !n) continue;
+      const b = el('button', { type: 'button', 'aria-pressed': String(storeFilter === key) },
+        key ? el('span', { class: 'dot ' + key }) : null, (key ? STORES[key] : 'All') + ' ' + n);
+      b.addEventListener('click', () => { storeFilter = key; renderFilters(); renderAll(); });
+      box.append(b);
+    }
+  }
+
+  function renderAll() {
+    const deals = ((state.results && state.results.deals) || []).filter((d) => !storeFilter || d.store === storeFilter);
     const q = $('search').value.trim().toLowerCase();
     const box = $('all');
     box.replaceChildren();
     const cq = canon(q);
     const hits = q ? deals.filter((d) => canon(d.name).includes(cq)) : deals;
-    for (const d of hits.slice(0, 80)) box.append(dealCard(d));
-    if (!hits.length) box.append(el('p', { class: 'empty' }, 'No acties found for “' + q + '”.'));
-    else if (hits.length > 80) box.append(el('p', { class: 'empty' }, 'Showing 80 of ' + hits.length + '. Search to narrow down.'));
+    for (const d of hits.slice(0, 80)) {
+      box.append(el('li', {},
+        el('span', { class: 'dot ' + d.store, title: STORES[d.store] || d.store || '' }),
+        el('span', { class: 'nm' }, d.name || ''),
+        el('span', { class: 'off' }, d.deal || d.price || ''),
+        (d.deal && d.price) || validText(d) ? el('span', { class: 'meta' },
+          d.deal && d.price ? el('span', {}, d.price) : null,
+          validText(d) ? el('span', {}, validText(d)) : null) : null));
+    }
+    if (!hits.length) box.append(el('li', { class: 'more' }, q ? 'No acties found for “' + q + '”.' : 'No acties.'));
+    else if (hits.length > 80) box.append(el('li', { class: 'more' }, 'Showing 80 of ' + hits.length + '. Search to narrow down.'));
+  }
+
+  function chip(text, label, onDelete) {
+    const del = el('button', { type: 'button', 'aria-label': label }, '×');
+    del.addEventListener('click', onDelete);
+    return el('li', {}, el('span', {}, text), del);
   }
 
   function renderList() {
@@ -322,12 +487,8 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
       const ul = $(id);
       ul.replaceChildren();
       const items = state.list[kind] || [];
-      if (!items.length) ul.append(el('p', { class: 'empty' }, 'Nothing here yet.'));
-      items.forEach((name, index) => {
-        const del = el('button', { type: 'button', 'aria-label': 'Delete ' + name }, '×');
-        del.addEventListener('click', () => saveList(kind, items.filter((_, i) => i !== index)));
-        ul.append(el('li', {}, el('span', {}, name), del));
-      });
+      if (!items.length) ul.append(el('li', { class: 'empty' }, 'Nothing here yet.'));
+      items.forEach((name, index) => ul.append(chip(name, 'Delete ' + name, () => saveList(kind, items.filter((_, i) => i !== index)))));
     }
   }
 
@@ -338,11 +499,8 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     $('blockedWrap').hidden = !rules.length;
     const ul = $('blocked');
     ul.replaceChildren();
-    rules.forEach((b, index) => {
-      const del = el('button', { type: 'button', 'aria-label': 'Delete rule' }, '×');
-      del.addEventListener('click', () => saveList('blocked', rules.filter((_, i) => i !== index)));
-      ul.append(el('li', {}, el('span', {}, b.item + ': not “' + (b.word || b.name) + '”'), del));
-    });
+    rules.forEach((b, index) => ul.append(chip(b.item + ': not “' + (b.word || b.name) + '”', 'Delete rule',
+      () => saveList('blocked', rules.filter((_, i) => i !== index)))));
   }
 
   async function saveList(kind, items) {
@@ -395,6 +553,7 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     $('tabList').setAttribute('aria-selected', String(!dealsOn));
     $('deals').hidden = !dealsOn;
     $('list').hidden = dealsOn;
+    window.scrollTo(0, 0);
   }
   $('tabDeals').addEventListener('click', () => selectTab('deals'));
   $('tabList').addEventListener('click', () => selectTab('list'));
