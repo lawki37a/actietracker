@@ -1,41 +1,41 @@
 {
-  "ranAt": "2026-12-06T19:03:06.608Z",
+  "ranAt": "2026-12-07T17:13:55.612Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 246,
+      "count": 130,
       "tried": [
         {
           "url": "ah-app",
           "apiCalls": 71,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 21620,
-          "deals": 247,
+          "apiProducts": 19848,
+          "deals": 130,
           "status": 200
         }
       ],
       "source": "AH app",
-      "readAt": "2026-12-06T19:03:06.608Z"
+      "readAt": "2026-12-07T17:13:55.612Z"
     },
     "dirk": {
       "ok": true,
-      "count": 122,
+      "count": 129,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 16116,
-          "priceSignals": 169,
+          "chars": 16930,
+          "priceSignals": 177,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nSinterklaas\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\ndi\n8 december\nAanbiedingen tot en met dinsdag\nAanbiedingen t/m di\n"
         }
       ],
       "source": "www.dirk.nl",
-      "readAt": "2026-12-06T19:03:06.608Z"
+      "readAt": "2026-12-07T17:13:55.612Z"
     },
     "vomar": {
       "ok": true,
-      "count": 142,
+      "count": 141,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
@@ -51,17 +51,17 @@
         }
       ],
       "source": "online folder",
-      "readAt": "2026-12-06T19:03:06.608Z"
+      "readAt": "2026-12-07T17:13:55.612Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 1,
+    "matches": 2,
     "meals": 3,
-    "newMatches": 1
+    "newMatches": 2
   },
   "saved": true,
   "notified": true,
-  "model": "gemini-flash-lite-latest",
-  "seconds": 61
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 285
 }
