@@ -17,15 +17,16 @@ const json = (data, status = 200) =>
     },
   });
 
-// Compare two strings without leaking where they differ.
-function sameSecret(a, b) {
+// Compare two secrets without leaking where they differ or how long the real one is:
+// both are hashed to the same length first, then compared in full.
+async function sameSecret(a, b) {
   const enc = new TextEncoder();
-  const x = enc.encode(a);
-  const y = enc.encode(b);
-  let diff = x.length ^ y.length;
-  for (let i = 0; i < Math.max(x.length, y.length); i++) {
-    diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
-  }
+  const [x, y] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(a)),
+    crypto.subtle.digest('SHA-256', enc.encode(b)),
+  ]).then((d) => d.map((buf) => new Uint8Array(buf)));
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
   return diff === 0;
 }
 
@@ -82,7 +83,13 @@ async function handleApi(request, env, path) {
   if (!env.APP_PASSCODE) {
     return json({ error: 'Passcode is not set up yet (APP_PASSCODE secret missing).' }, 503);
   }
-  if (!sameSecret(passcodeFrom(request), env.APP_PASSCODE)) {
+  // Slow down passcode guessing: every API call counts, per visitor address (see "ratelimits" in wrangler.jsonc).
+  if (env.API_LIMITER) {
+    const key = request.headers.get('cf-connecting-ip') || 'unknown';
+    const { success } = await env.API_LIMITER.limit({ key });
+    if (!success) return json({ error: 'Too many tries. Wait a minute and try again.' }, 429);
+  }
+  if (!(await sameSecret(passcodeFrom(request), env.APP_PASSCODE))) {
     return json({ error: 'Wrong passcode.' }, 401);
   }
 

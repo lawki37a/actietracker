@@ -332,11 +332,13 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     try {
       state = await api('/api/state');
       state.list = state.list || { products: [], meals: [] };
+      store.set(passcode); // only remembered once the server accepted it
       $('login').hidden = true;
       $('app').hidden = false;
       render();
     } catch (err) {
       if (err.status === 401) { store.clear(); showLogin(passcode ? 'Wrong passcode.' : ''); }
+      else if (err.status === 429) showLogin('Too many tries. Wait a minute and try again.');
       else showLogin(err.message);
     }
   }
@@ -385,12 +387,12 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
       for (const key of Object.keys(STORES)) {
         const s = r.stores[key] || { ok: false };
         // ok: read in the last check · old: could not be read now, older acties are shown · bad: nothing to show.
-        const kind = s.ok ? 'ok' : s.stale ? 'old' : 'bad';
+        const kind = s.ok && s.partial ? 'old' : s.ok ? 'ok' : s.stale ? 'old' : 'bad';
         const since = s.stale && s.readAt ? new Date(s.readAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
         status.append(el('div', { class: 'st ' + kind },
           el('div', { class: 'top' }, el('span', { class: 'dot ' + key }), STORES[key]),
           el('div', { class: 'n' }, kind === 'bad' ? '–' : String(s.count || 0)),
-          el('div', { class: 'state' }, kind === 'ok' ? '✓ up to date' : kind === 'old' ? '⚠ from ' + since : '✕ not read')));
+          el('div', { class: 'state' }, kind === 'ok' ? '✓ up to date' : s.ok ? '⚠ partial' : kind === 'old' ? '⚠ from ' + since : '✕ not read')));
       }
     }
 
@@ -503,29 +505,48 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
       () => saveList('blocked', rules.filter((_, i) => i !== index)))));
   }
 
-  async function saveList(kind, items) {
-    const previous = state.list;
+  // Saves go to the server one at a time, in the order they were made. Every save sends the
+  // whole list as it is at that moment, so a slow earlier save can never overwrite a newer one.
+  let saveChain = Promise.resolve();
+  let queued = 0;
+
+  function saveList(kind, items) {
     state.list = { ...state.list, [kind]: items };
     render();
     $('listMsg').textContent = '';
-    try {
-      const saved = await api('/api/list', {
-        method: 'PUT',
-        body: JSON.stringify({ products: state.list.products, meals: state.list.meals, blocked: state.list.blocked || [] }),
-      });
-      state.list = saved.list;
-    } catch (err) {
-      state.list = previous;
-      $('listMsg').textContent = 'Could not save: ' + err.message;
-    }
-    render();
+    queued++;
+    saveChain = saveChain.then(async () => {
+      let failed = null;
+      try {
+        const { products, meals, blocked } = state.list;
+        const saved = await api('/api/list', {
+          method: 'PUT',
+          body: JSON.stringify({ products, meals, blocked: blocked || [] }),
+        });
+        // Only take over the server's copy when nothing newer is waiting, or it would undo those edits.
+        if (queued === 1) state.list = saved.list;
+      } catch (err) {
+        failed = err;
+      }
+      queued--;
+      if (failed) {
+        if (failed.status === 401) { store.clear(); showLogin('Wrong passcode.'); return; }
+        $('listMsg').textContent = 'Could not save: ' + failed.message;
+        // Later edits already in the queue send the full list again, so they carry this one along.
+        // When nothing is waiting, show what the server really has instead of rolling back blindly.
+        if (queued === 0) {
+          try { state.list = (await api('/api/state')).list || state.list; } catch {}
+        }
+      }
+      render();
+    });
+    return saveChain;
   }
 
   // Events
   $('loginForm').addEventListener('submit', (e) => {
     e.preventDefault();
     passcode = $('passcode').value.trim();
-    store.set(passcode);
     $('passcode').value = '';
     load();
   });

@@ -10,6 +10,14 @@
   },
   // Storage for the product/meal list and the latest results.
   // Existing namespace "actietracker-kv".
+  // Slows down passcode guessing: at most 20 API calls per minute per visitor address.
+  "ratelimits": [
+    {
+      "name": "API_LIMITER",
+      "namespace_id": "4601",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
   "kv_namespaces": [
     {
       "binding": "KV",

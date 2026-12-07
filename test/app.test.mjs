@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { cleanItems } from '../worker/index.js';
 import {
   htmlToText, embeddedData, parseJsonLoose, cleanDeals, cleanMatching, newMatches,
-  ahDeals, publitasPages, priceSignals, carryOver, shortDate,
+  ahDeals, publitasPages, priceSignals, carryOver, shortDate, untilIso, dealExpired,
 } from '../scripts/lib.mjs';
 import { run } from '../scripts/check.mjs';
 
@@ -299,7 +299,7 @@ test('daily check: a store that cannot be read keeps its earlier acties, marked 
   assert.equal(report.stores.dirk.stale, true);
   const { results } = await (await call(env, '/api/state')).json();
   assert.equal(results.deals.filter((d) => d.store === 'dirk').length, 3);
-  assert.deepEqual(results.stores.dirk, { ok: false, count: 3, source: '', stale: true, readAt: day1.toISOString() });
+  assert.deepEqual(results.stores.dirk, { ok: false, count: 3, source: '', stale: true, partial: false, readAt: day1.toISOString() });
   assert.equal(results.stores.ah.ok, true);
   assert.deepEqual(results.matches, [{ item: 'Kipfilet', deal: 0 }]);
 
@@ -419,4 +419,63 @@ test('worker keeps removed-match rules only for items on the list', async () => 
   const { cleanBlocked } = await import('../worker/index.js');
   const rules = [{ item: 'Milk', word: 'Milka' }, { item: 'Gone', word: 'x' }, { item: 'Milk' }, { item: 'Milk', word: 'milka' }];
   assert.deepEqual(cleanBlocked(rules, ['milk']), [{ item: 'Milk', word: 'milka' }]);
+});
+
+test('worker: wrong passcodes are refused whatever their length, and too many tries get 429', async () => {
+  const env = fakeEnv('een-lange-geheime-zin');
+  for (const passcode of ['x', 'een-lange-geheime-zi', 'een-lange-geheime-zin!', 'een-lange-geheime-zio']) {
+    assert.equal((await call(env, '/api/state', { passcode })).status, 401, passcode);
+  }
+  assert.equal((await call(env, '/api/state', { passcode: 'een-lange-geheime-zin' })).status, 200);
+
+  // Cloudflare's rate limiter says no: nothing is checked or returned, not even for the right passcode.
+  const seen = [];
+  const limited = { ...env, API_LIMITER: { async limit({ key }) { seen.push(key); return { success: false }; } } };
+  assert.equal((await call(limited, '/api/state', { passcode: 'een-lange-geheime-zin' })).status, 429);
+  assert.equal(seen.length, 1);
+});
+
+test('untilIso and dealExpired read end dates without a year', () => {
+  const now = new Date('2026-12-07T10:00:00Z');
+  assert.equal(untilIso('13 dec', now), '2026-12-13');
+  assert.equal(untilIso('until 3 december', now), '2026-12-03');
+  assert.equal(untilIso('5 jan', now), '2027-01-05');
+  assert.equal(untilIso('1 mrt', new Date('2026-12-30T10:00:00Z')), '2027-03-01');
+  assert.equal(untilIso('', now), null);
+  assert.equal(untilIso('volgende week', now), null);
+  assert.equal(dealExpired({ until: '6 dec' }, now), true);
+  assert.equal(dealExpired({ until: '7 dec' }, now), false, 'still valid on its last day');
+  assert.equal(dealExpired({ until: '13 dec' }, now), false);
+  assert.equal(dealExpired({}, now), false);
+});
+
+test('daily check: kept old acties drop out once their end date has passed', async () => {
+  const env = fakeEnv();
+  const good = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
+  await run({ env: SETTINGS, fetchFn: good.fetchFn, sources: SOURCES, now: new Date('2026-12-10T05:00:00Z'), ...quiet });
+  const bad = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200 } });
+  // Four days later: young enough to keep, but "AH Kipfilet" ended on 13 dec.
+  await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-14T05:00:00Z'), ...quiet });
+  const { results } = await (await call(env, '/api/state')).json();
+  const dirk = results.deals.filter((d) => d.store === 'dirk');
+  assert.equal(dirk.length, 2);
+  assert.ok(!dirk.some((d) => d.name === 'AH Kipfilet'));
+  assert.equal(results.stores.dirk.stale, true);
+  assert.equal(results.stores.dirk.count, 2);
+});
+
+test('daily check: a store whose main page failed is marked partial, not up to date', async () => {
+  const sources = { dirk: { name: 'Dirk', pages: ['https://dirk.test/a', 'https://dirk.test/b'], fallback: [] } };
+  const env = fakeEnv();
+  const mainFails = fakeInternet({ env, pages: { 'https://dirk.test/b': 200 } });
+  const r1 = await run({ env: SETTINGS, fetchFn: mainFails.fetchFn, sources, ...quiet });
+  assert.equal(r1.report.stores.dirk.ok, true);
+  assert.equal(r1.report.stores.dirk.partial, true);
+  const saved = (await (await call(env, '/api/state')).json()).results;
+  assert.equal(saved.stores.dirk.partial, true);
+
+  // A missing second page (next week's folder not out yet) is normal.
+  const laterFails = fakeInternet({ env, pages: { 'https://dirk.test/a': 200 } });
+  const r2 = await run({ env: SETTINGS, fetchFn: laterFails.fetchFn, sources, ...quiet });
+  assert.equal(r2.report.stores.dirk.partial, false);
 });
