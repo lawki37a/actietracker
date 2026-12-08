@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-07T17:13:55.612Z",
+  "ranAt": "2026-12-08T16:52:38.438Z",
   "stores": {
     "ah": {
       "ok": true,
@@ -10,32 +10,34 @@
           "apiCalls": 71,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 19848,
+          "apiProducts": 19917,
           "deals": 130,
           "status": 200
         }
       ],
+      "partial": false,
       "source": "AH app",
-      "readAt": "2026-12-07T17:13:55.612Z"
+      "readAt": "2026-12-08T16:52:38.438Z"
     },
     "dirk": {
       "ok": true,
-      "count": 129,
+      "count": 107,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 16930,
-          "priceSignals": 177,
+          "chars": 14366,
+          "priceSignals": 169,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nSinterklaas\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\ndi\n8 december\nAanbiedingen tot en met dinsdag\nAanbiedingen t/m di\n"
         }
       ],
+      "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-07T17:13:55.612Z"
+      "readAt": "2026-12-08T16:52:38.438Z"
     },
     "vomar": {
       "ok": true,
-      "count": 141,
+      "count": 125,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
@@ -50,18 +52,20 @@
           "status": 404
         }
       ],
+      "error": "Gemini gemini-flash-latest: HTTP 503 {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+      "partial": true,
       "source": "online folder",
-      "readAt": "2026-12-07T17:13:55.612Z"
+      "readAt": "2026-12-08T16:52:38.438Z"
     }
   },
   "matching": {
     "ok": true,
     "matches": 2,
     "meals": 3,
-    "newMatches": 2
+    "newMatches": 1
   },
   "saved": true,
   "notified": true,
-  "model": "gemini-3.5-flash-lite",
-  "seconds": 285
+  "model": "gemini-flash-lite-latest",
+  "seconds": 410
 }
