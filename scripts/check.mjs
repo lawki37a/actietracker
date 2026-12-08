@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   htmlToText, embeddedData, parseJsonLoose, cleanDeals, cleanMatching, newMatches, todayInAmsterdam,
-  isoDateInAmsterdam, ahDeals, publitasPages, priceSignals, carryOver,
+  isoDateInAmsterdam, ahDeals, publitasPages, priceSignals, carryOver, dealExpired,
 } from './lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -283,9 +283,13 @@ async function readStore(key, source, { gemini, fetchFn, today, todayIso, log })
     const questions = [];  // what still has to be read by Gemini: { text, images }
     const texts = [];
     let used = '';
+    let failures = 0;      // pieces that could not be read: the store is then only partly read
     for (const url of group) {
       const page = await fetchPage(url, fetchFn, todayIso);
       status.tried.push(page.attempt);
+      // The first page of a group is the main one; a later one (next week's folder) may simply not exist yet.
+      const a = page.attempt;
+      if (a.apiFailed || (url === group[0] && (a.error || (a.status != null && !(a.status >= 200 && a.status < 300))))) failures++;
       log(`  ${url} -> ${page.attempt.status ?? page.attempt.error} (${page.attempt.deals ?? page.attempt.pages ?? page.attempt.chars ?? 0} ${page.attempt.deals != null ? 'acties' : page.pages ? 'pages' : 'chars'})`);
       if (page.deals?.length) found.push(...page.deals);
       if (page.text) texts.push(`--- PAGE: ${url}\n${page.text}`);
@@ -306,6 +310,7 @@ async function readStore(key, source, { gemini, fetchFn, today, todayIso, log })
         found.push(...(Array.isArray(answer) ? answer : answer?.deals || []));
       } catch (err) {
         status.error = String(err?.message || err).slice(0, 300);
+        failures++;
         log(`  could not read acties: ${status.error}`);
         if (err?.status === 401 || err?.status === 403) return { status, deals: [] };
       }
@@ -314,6 +319,7 @@ async function readStore(key, source, { gemini, fetchFn, today, todayIso, log })
     if (used) log(`  ${deals.length} acties read`);
     if (deals.length >= MIN_DEALS) {
       status.ok = true;
+      status.partial = failures > 0;
       status.count = deals.length;
       status.source = sourceLabel(used);
       return { status, deals };
@@ -371,7 +377,7 @@ export async function run({ env = process.env, fetchFn = fetch, sleep = realSlee
     }
     // This store could not be read now: keep its acties from the last good run (for up to a week).
     const readAt = previous?.stores?.[key]?.readAt || previous?.updatedAt;
-    const old = (previous?.deals || []).filter((d) => d.store === key);
+    const old = (previous?.deals || []).filter((d) => d.store === key && !dealExpired(d, now));
     if (old.length && Date.parse(readAt) > now.getTime() - KEEP_OLD_DAYS * 86_400_000) {
       status.stale = true;
       status.count = old.length;
@@ -383,7 +389,7 @@ export async function run({ env = process.env, fetchFn = fetch, sleep = realSlee
   report.model = gemini.model;
 
   const storeSummary = Object.fromEntries(Object.entries(report.stores).map(([k, s]) =>
-    [k, { ok: s.ok, count: s.count, source: s.source || '', stale: !!s.stale, readAt: s.readAt || '' }]));
+    [k, { ok: s.ok, count: s.count, source: s.source || '', stale: !!s.stale, partial: !!s.partial, readAt: s.readAt || '' }]));
 
   // Nothing readable anywhere: keep the old results, only refresh the store status.
   if (!storesRead) {
