@@ -1,24 +1,23 @@
 {
-  "ranAt": "2026-12-10T20:59:41.615Z",
+  "ranAt": "2026-12-11T22:06:41.683Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 131,
+      "count": 219,
       "tried": [
         {
           "url": "ah-app",
-          "apiCalls": 71,
-          "apiFailed": 1,
+          "apiCalls": 72,
+          "apiFailed": 0,
           "tokenStatus": 200,
-          "apiError": "HTTP 504",
-          "apiProducts": 19693,
-          "deals": 131,
+          "apiProducts": 22175,
+          "deals": 223,
           "status": 200
         }
       ],
-      "partial": true,
+      "partial": false,
       "source": "AH app",
-      "readAt": "2026-12-10T20:59:41.615Z"
+      "readAt": "2026-12-11T22:06:41.683Z"
     },
     "dirk": {
       "ok": true,
@@ -27,18 +26,18 @@
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 15207,
+          "chars": 15230,
           "priceSignals": 162,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\ndi\n15 december\nAanbiedingen tot en met dinsdag\nAanbiedingen t/m di\nAanbi"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-10T20:59:41.615Z"
+      "readAt": "2026-12-11T22:06:41.683Z"
     },
     "vomar": {
       "ok": true,
-      "count": 148,
+      "count": 321,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
@@ -50,22 +49,26 @@
         },
         {
           "url": "publitas:folder-volgende-week",
-          "status": 404
+          "status": 200,
+          "folder": "online-weekfolder-week-51",
+          "pages": 50,
+          "images": 50,
+          "chars": 31611
         }
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-10T20:59:41.615Z"
+      "readAt": "2026-12-11T22:06:41.683Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 7,
-    "meals": 3,
-    "newMatches": 6
+    "matches": 0,
+    "meals": 0,
+    "newMatches": 0
   },
   "saved": true,
-  "notified": true,
+  "notified": false,
   "model": "gemini-flash-lite-latest",
-  "seconds": 85
+  "seconds": 86
 }
