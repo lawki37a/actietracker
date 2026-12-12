@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-11T22:06:41.683Z",
+  "ranAt": "2026-12-12T20:51:54.321Z",
   "stores": {
     "ah": {
       "ok": true,
@@ -17,58 +17,54 @@
       ],
       "partial": false,
       "source": "AH app",
-      "readAt": "2026-12-11T22:06:41.683Z"
+      "readAt": "2026-12-12T20:51:54.321Z"
     },
     "dirk": {
       "ok": true,
-      "count": 123,
+      "count": 122,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 15230,
-          "priceSignals": 162,
+          "chars": 15104,
+          "priceSignals": 161,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\ndi\n15 december\nAanbiedingen tot en met dinsdag\nAanbiedingen t/m di\nAanbi"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-11T22:06:41.683Z"
+      "readAt": "2026-12-12T20:51:54.321Z"
     },
     "vomar": {
       "ok": true,
-      "count": 321,
+      "count": 165,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
-          "status": 200,
-          "folder": "online-weekendfolder-week-50-k8zdrbj3k6lg",
-          "pages": 49,
-          "images": 49,
-          "chars": 29935
-        },
-        {
-          "url": "publitas:folder-volgende-week",
           "status": 200,
           "folder": "online-weekfolder-week-51",
           "pages": 50,
           "images": 50,
           "chars": 31611
+        },
+        {
+          "url": "publitas:folder-volgende-week",
+          "status": 404
         }
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-11T22:06:41.683Z"
+      "readAt": "2026-12-12T20:51:54.321Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 0,
-    "meals": 0,
-    "newMatches": 0
+    "matches": 9,
+    "meals": 3,
+    "newMatches": 9
   },
   "saved": true,
-  "notified": false,
+  "notified": true,
   "model": "gemini-flash-lite-latest",
-  "seconds": 86
+  "seconds": 57
 }
