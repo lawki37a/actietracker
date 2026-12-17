@@ -1,22 +1,27 @@
 {
-  "ranAt": "2026-12-16T16:05:16.430Z",
+  "ranAt": "2026-12-17T11:46:07.151Z",
   "stores": {
     "ah": {
-      "ok": true,
+      "ok": false,
       "count": 139,
       "tried": [
         {
           "url": "ah-app",
-          "apiCalls": 71,
+          "apiCalls": 0,
           "apiFailed": 0,
-          "tokenStatus": 200,
-          "apiProducts": 19754,
-          "deals": 139,
-          "status": 200
+          "tokenStatus": 403,
+          "status": 403
+        },
+        {
+          "url": "https://www.supermarktscanner.nl/albert-heijn-aanbiedingen",
+          "status": 200,
+          "chars": 32599,
+          "priceSignals": 398,
+          "peek": "icht van de scherpste Albert Heijn aanbiedingen van deze week, automatisch gesorteerd op de hoogste korting.\r\nHoe we Albert Heijn aanbiedingen beoordelen:\nZELDZAAM\nDit product is zelden in de aanbieding . Dit is een uitstekend moment om in te slaan!\nAF EN TOE\nDit product staat regelmatig in de folder, maar biedt nog steeds een mooie besparing.\nVAAK\nDit product is vaak in de aanbieding . Koop alleen wat je direct nodig hebt.\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\nSortering: Deze aanbiedingen zijn gesorteerd"
         }
       ],
-      "partial": false,
-      "source": "AH app",
+      "error": "The operation was aborted due to timeout",
+      "stale": true,
       "readAt": "2026-12-16T16:05:16.430Z"
     },
     "dirk": {
@@ -26,26 +31,26 @@
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 8764,
-          "priceSignals": 75,
+          "chars": 9111,
+          "priceSignals": 78,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nza\n19 december\nAanbiedingen tot en met zaterdag\nAanbiedingen t/m za\nAanb"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-16T16:05:16.430Z"
+      "readAt": "2026-12-17T11:46:07.151Z"
     },
     "vomar": {
       "ok": true,
-      "count": 159,
+      "count": 166,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
           "status": 200,
-          "folder": "online-weekfolder-week-51",
+          "folder": "online-weekendfolder-week-51-387qzylkqa8w",
           "pages": 50,
           "images": 50,
-          "chars": 31611
+          "chars": 31437
         },
         {
           "url": "publitas:folder-volgende-week",
@@ -54,17 +59,17 @@
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-16T16:05:16.430Z"
+      "readAt": "2026-12-17T11:46:07.151Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 4,
-    "meals": 0,
-    "newMatches": 3
+    "matches": 1,
+    "meals": 3,
+    "newMatches": 0
   },
   "saved": true,
-  "notified": true,
-  "model": "gemini-flash-lite-latest",
-  "seconds": 53
+  "notified": false,
+  "model": "gemini-3.5-flash-lite",
+  "seconds": 256
 }
