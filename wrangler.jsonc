@@ -24,5 +24,21 @@
       "binding": "KV",
       "id": "29c624373c0c4a58ba4a62e6539a124e"
     }
-  ]
+  ],
+  // Branch previews use their own KV and rate-limit namespace, so a preview cannot overwrite the household list.
+  "previews": {
+    "kv_namespaces": [
+      {
+        "binding": "KV",
+        "id": "f3a1a613fe4d484a9287a9d153a78f6a"
+      }
+    ],
+    "ratelimits": [
+      {
+        "name": "API_LIMITER",
+        "namespace_id": "4602",
+        "simple": { "limit": 20, "period": 60 }
+      }
+    ]
+  }
 }
