@@ -176,6 +176,92 @@
   .panel.quiet .chips li { background: var(--card); }
   .foot { margin-top: 28px; text-align: center; }
 
+  /* Week + Shop */
+  nav button { font-size: 14px; }
+  .spend { padding: 14px 16px; }
+  .spend .big { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .spend .of { color: var(--muted); font-size: 14px; }
+  .bar { position: relative; height: 14px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line); margin: 12px 0 6px; overflow: visible; display: flex; }
+  .bar > span { display: block; height: 100%; }
+  .bar > span:first-child { border-radius: 999px 0 0 999px; }
+  .bar .s-ah { background: var(--ah); } .bar .s-vomar { background: var(--vomar); } .bar .s-del { background: var(--muted); }
+  .bar .mark { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); border-radius: 2px; }
+  .bar .mark.base { background: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .verdict { margin-top: 8px; font-size: 14px; font-weight: 650; }
+  .verdict.good { color: var(--ok); } .verdict.over { color: var(--bad); }
+  .dinners { padding: 4px 12px; }
+  .dn { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .dn:last-child { border-bottom: 0; }
+  .dn b { font-size: 13px; color: var(--muted); }
+  .dn input { padding: 8px 10px; }
+  .dn .ing { grid-column: 1 / -1; display: flex; gap: 6px; }
+  .icon-btn { border: 1px solid var(--line); background: var(--card); border-radius: 10px; width: 40px; height: 40px; font-size: 17px; flex: none; }
+  .ideas { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
+  .ideas button { border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 650; }
+  .meter { margin: 0 2px 10px; font-size: 13px; color: var(--muted); }
+  .meter .bar { height: 8px; margin: 6px 0 0; }
+  .meter .bar > span { background: var(--ah); border-radius: 999px; }
+  .meter.ok .bar > span { background: var(--ok); }
+  .warnbox { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--ink); border-radius: 12px; padding: 9px 12px; font-size: 14px; margin: 0 0 10px; }
+  .lines { list-style: none; margin: 0; padding: 4px 12px; }
+  .lines li { display: grid; grid-template-columns: 1fr auto auto; gap: 2px 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .lines li:last-child { border-bottom: 0; }
+  .lines .nm { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .lines .nm small { color: var(--muted); font-weight: 500; }
+  .lines .est { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .lines .info { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; }
+  .pill { border-radius: 999px; padding: 1px 8px; font-weight: 700; font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+  .pill.stock { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+  .pill.hint { background: var(--sunk); color: var(--muted); font-weight: 600; }
+  .mv { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 6px 9px; font-size: 13px; font-weight: 650; white-space: nowrap; }
+  .mv.ah { color: var(--ah); } .mv.vomar { color: var(--vomar); }
+  .lines .x { border: 0; background: none; color: var(--muted); font-size: 20px; width: 32px; height: 32px; border-radius: 10px; }
+  .subtle { color: var(--muted); font-size: 13px; text-align: center; padding: 8px; }
+  select, input[type="number"] {
+    font: inherit; color: var(--ink); background: var(--sunk); border: 1px solid var(--line); border-radius: 12px; padding: 10px 10px; min-width: 0;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  label.f { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  label.f input, label.f select { width: 100%; }
+  label.chk { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  label.chk input { width: 22px; height: 22px; }
+  .btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .hist { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; }
+  .hist li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .hist li:last-child { border-bottom: 0; }
+  .good { color: var(--ok); } .over { color: var(--bad); }
+  details.set > summary { cursor: pointer; font-weight: 650; padding: 4px 2px; color: var(--muted); }
+
+  /* Shop checklist */
+  .seg { display: flex; gap: 4px; padding: 4px; background: var(--sunk); border: 1px solid var(--line); border-radius: 14px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 10px; font-weight: 650; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+  .strict { margin: 12px 0 0; text-align: center; font-weight: 700; font-size: 14px; color: var(--vomar); }
+  .progress { margin: 10px 2px 0; font-size: 14px; color: var(--muted); }
+  .progress .bar > span { background: var(--ok); border-radius: 999px; }
+  .group { margin-top: 18px; }
+  .group h3 { margin: 0 4px 6px; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .tick { list-style: none; margin: 0; padding: 0; }
+  .tick li + li { border-top: 1px solid var(--line); }
+  .tick label { display: flex; gap: 14px; align-items: center; padding: 14px 16px; min-height: 58px; font-size: 18px; font-weight: 600; }
+  .tick input { width: 28px; height: 28px; flex: none; accent-color: var(--ok); }
+  .tick .q { color: var(--muted); font-weight: 700; min-width: 2.2em; }
+  .tick .nm { flex: 1; min-width: 0; }
+  .tick .pill { font-size: 11px; }
+  .tick li.done label { color: var(--muted); text-decoration: line-through; }
+
+  /* Staple editor */
+  .chips li.st-chip span { cursor: pointer; }
+  .chips li.st-chip em { font-style: normal; color: var(--muted); font-size: 13px; margin-left: 4px; }
+  .chips li.open { border-color: var(--accent); background: var(--accent-soft); }
+  .catlabel { margin: 14px 2px 0; font-size: 13px; color: var(--muted); font-weight: 700; }
+  .editor { margin-top: 12px; padding: 12px; border: 1px solid var(--accent); border-radius: 14px; background: var(--card); display: grid; gap: 10px; }
+  .editor .ttl { font-weight: 750; }
+  .offline { background: var(--warn); color: #fff; text-align: center; font-size: 13px; font-weight: 700; padding: 4px; }
+
   /* Login */
   #login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
   .login-card { width: 100%; max-width: 380px; padding: 28px 22px 22px; text-align: center; }
@@ -206,6 +292,7 @@
 </section>
 
 <div id="app" hidden>
+  <div id="offline" class="offline" hidden>Offline – showing the last saved copy. Ticks are saved when you are back online.</div>
   <header>
     <div class="wrap">
       <div class="brand">
@@ -217,6 +304,8 @@
       </div>
       <nav role="tablist">
         <button role="tab" id="tabDeals" aria-selected="true" aria-controls="deals">Acties <span id="matchCount" class="count" hidden></span></button>
+        <button role="tab" id="tabWeek" aria-selected="false" aria-controls="week">Week</button>
+        <button role="tab" id="tabShop" aria-selected="false" aria-controls="shop">Shop</button>
         <button role="tab" id="tabList" aria-selected="false" aria-controls="list">My list</button>
       </nav>
     </div>
@@ -245,18 +334,82 @@
       </details>
     </section>
 
+    <section id="week" role="tabpanel" aria-labelledby="tabWeek" hidden>
+      <div id="spendCard" class="card spend"></div>
+
+      <div class="sec"><h2>Dinners</h2><small id="weekLabel"></small></div>
+      <div id="dinners" class="card dinners"></div>
+      <div id="ideaChips" class="ideas"></div>
+      <datalist id="mealOptions"></datalist>
+
+      <div class="sec"><h2><span class="dot ah" style="display:inline-block"></span> AH delivery</h2><small id="ahTotal"></small></div>
+      <div id="ahMeter" class="meter"></div>
+      <div id="ahWarn"></div>
+      <div class="card"><ul id="ahLines" class="lines"></ul></div>
+      <div class="btnrow"><button id="copyAh" class="btn ghost" type="button">Copy AH list</button><span id="copyMsg" class="subtle"></span></div>
+
+      <div class="sec"><h2><span class="dot vomar" style="display:inline-block"></span> Vomar run</h2><small id="vomarTotal"></small></div>
+      <div class="card"><ul id="vomarLines" class="lines"></ul></div>
+
+      <div class="card panel">
+        <h2><span class="ic" aria-hidden="true">➕</span>Only this week</h2>
+        <p class="hint">Something that is not a staple, just for this week.</p>
+        <form id="extraForm" class="row">
+          <input type="text" maxlength="80" placeholder="e.g. tortilla wraps" aria-label="Item for this week" required>
+          <select aria-label="Store"><option value="ah">AH</option><option value="vomar" selected>Vomar</option></select>
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="card panel">
+        <h2><span class="ic" aria-hidden="true">🧾</span>Receipts</h2>
+        <p class="hint">After shopping, type what you really paid. This builds your savings history.</p>
+        <form id="spendForm" class="grid3">
+          <label class="f">AH €<input type="number" inputmode="decimal" step="0.01" min="0" name="ah"></label>
+          <label class="f">Vomar €<input type="number" inputmode="decimal" step="0.01" min="0" name="vomar"></label>
+          <label class="f">Other €<input type="number" inputmode="decimal" step="0.01" min="0" name="other"></label>
+          <button class="btn" type="submit" style="grid-column:1/-1">Save this week</button>
+        </form>
+        <div id="history"></div>
+      </div>
+
+      <div class="card panel quiet">
+        <details class="set">
+          <summary>Settings</summary>
+          <form id="settingsForm" class="grid2" style="margin-top:10px">
+            <label class="f">Weekly target €<input type="number" inputmode="decimal" step="1" min="0" name="target"></label>
+            <label class="f">Old weekly spend €<input type="number" inputmode="decimal" step="1" min="0" name="baseline"></label>
+            <label class="f">AH minimum order €<input type="number" inputmode="decimal" step="1" min="0" name="minOrder"></label>
+            <label class="f">Delivery per week €<input type="number" inputmode="decimal" step="0.5" min="0" name="delivery"></label>
+          </form>
+        </details>
+        <div class="btnrow"><button id="newWeek" class="btn ghost" type="button">Start a new week</button></div>
+      </div>
+    </section>
+
+    <section id="shop" role="tabpanel" aria-labelledby="tabShop" hidden>
+      <div class="seg" role="group" aria-label="Which list">
+        <button type="button" id="shopVomar" aria-pressed="true"><span class="dot vomar" style="display:inline-block"></span> Vomar run</button>
+        <button type="button" id="shopAh" aria-pressed="false"><span class="dot ah" style="display:inline-block"></span> AH cart</button>
+      </div>
+      <p id="strict" class="strict">Stick to the list. Nothing extra today.</p>
+      <div id="shopProgress" class="progress"></div>
+      <div id="shopList"></div>
+    </section>
+
     <section id="list" role="tabpanel" aria-labelledby="tabList" hidden>
       <p class="hint">You only get alerts for what is on these lists. New products match at once; meals and smarter matches are refreshed at the next daily check.</p>
       <p id="listMsg" class="msg" role="alert"></p>
 
       <div class="card panel">
         <h2><span class="ic" aria-hidden="true">🛒</span>Products we usually buy</h2>
-        <p class="hint">Short words work best: kipfilet, yoghurt, koffie.</p>
+        <p class="hint">Short words work best: kipfilet, yoghurt, koffie. Tap a product to set how many you need per week and where you buy it.</p>
         <form class="row" data-kind="products">
           <input type="text" maxlength="80" placeholder="Add a product" aria-label="Add a product" required>
           <button class="btn" type="submit">Add</button>
         </form>
-        <ul id="products" class="chips"></ul>
+        <div id="products"></div>
+        <div class="btnrow"><button id="starter" class="btn ghost" type="button" hidden>Add a starter list for 2 adults + 2 kids</button></div>
       </div>
 
       <div class="card panel">
@@ -282,13 +435,29 @@
 
 <script type="module">
 import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
+import {
+  CATEGORIES, STARTER, DAYS, cleanPlan, cleanStaple, emptyWeek, weekStart, bestDeals, splitWeek, totals,
+  dealFactor, isStockUpDeal, cartText, euro, guessCategory,
+} from '/plan.js';
 (() => {
   const $ = (id) => document.getElementById(id);
   const STORES = { ah: 'Albert Heijn', dirk: 'Dirk', vomar: 'Vomar' };
   const MEAL_ICONS = ['🍝', '🥘', '🍛', '🥗', '🍲', '🌮'];
   let passcode = '';
-  let state = { list: { products: [], meals: [] }, results: null };
+  let state = { list: { products: [], meals: [] }, results: null, plan: cleanPlan(null) };
   let storeFilter = '';
+  let shopWhich = 'vomar';
+  let editing = '';
+  let ingredientsFor = -1;
+  const CAT = Object.fromEntries(CATEGORIES.map(([k, label, icon]) => [k, { label, icon }]));
+  const SHOP_NAME = { ah: 'AH', vomar: 'Vomar' };
+
+  // The last state is kept on this device, so the shop list still opens without signal in the store.
+  const cache = {
+    get() { try { return JSON.parse(localStorage.getItem('actietracker.state') || 'null'); } catch { return null; } },
+    set(v) { try { localStorage.setItem('actietracker.state', JSON.stringify(v)); } catch {} },
+    clear() { try { localStorage.removeItem('actietracker.state'); } catch {} },
+  };
 
   // The passcode is remembered on this device only.
   const store = {
@@ -332,12 +501,33 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     try {
       state = await api('/api/state');
       state.list = state.list || { products: [], meals: [] };
+      state.plan = cleanPlan(state.plan);
+      const pending = cache.get();
+      // Ticks made offline that never reached the server: keep them.
+      if (pending && pending.planDirty && pending.plan && pending.plan.week.start === state.plan.week.start) {
+        state.plan = cleanPlan(pending.plan);
+        planDirty = true;
+        savePlanSoon(0);
+      }
       store.set(passcode); // only remembered once the server accepted it
+      cache.set({ ...state, planDirty });
+      $('offline').hidden = true;
       $('login').hidden = true;
       $('app').hidden = false;
       render();
     } catch (err) {
-      if (err.status === 401) { store.clear(); showLogin(passcode ? 'Wrong passcode.' : ''); }
+      const saved = cache.get();
+      if (!err.status && saved && saved.list) {
+        // No connection: work from the copy on this device.
+        state = { ...saved, plan: cleanPlan(saved.plan) };
+        planDirty = Boolean(saved.planDirty);
+        $('offline').hidden = false;
+        $('login').hidden = true;
+        $('app').hidden = false;
+        render();
+        return;
+      }
+      if (err.status === 401) { store.clear(); cache.clear(); showLogin(passcode ? 'Wrong passcode.' : ''); }
       else if (err.status === 429) showLogin('Too many tries. Wait a minute and try again.');
       else showLogin(err.message);
     }
@@ -364,7 +554,8 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
           storeTag(d.store),
           d.deal && d.price ? el('span', {}, d.price) : null,
           validText(d) ? el('span', {}, validText(d)) : null,
-          el('span', { class: 'for' }, item))),
+          el('span', { class: 'for' }, item),
+          stapleOf(item).stockUp && isStockUpDeal(d) ? el('span', { class: 'pill stock' }, 'Stock up') : null)),
       offer ? el('div', { class: 'sticker' }, offer) : null,
       no);
   }
@@ -399,13 +590,7 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     const deals = (r && r.deals) || [];
     const matches = $('matches');
     matches.replaceChildren();
-    // Smart matches from the daily check (only for items still on the list) plus instant word matches for the products.
-    const onList = new Set([...state.list.products, ...state.list.meals]);
-    const seen = new Set();
-    const blocked = state.list.blocked || [];
-    const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products, blocked)]
-      .filter((m) => deals[m.deal] && onList.has(m.item) && !isBlocked(deals[m.deal], m.item, blocked))
-      .filter((m) => { const k = m.item + '|' + m.deal; if (seen.has(k)) return false; seen.add(k); return true; });
+    const found = foundMatches();
     $('matchCount').hidden = !found.length;
     $('matchCount').textContent = found.length;
     $('matchNote').textContent = found.length ? found.length + (found.length === 1 ? ' actie' : ' acties') : '';
@@ -443,6 +628,23 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     renderFilters();
     renderAll();
   }
+
+  // Smart matches from the daily check (only for items still on the list) plus instant word matches for the products.
+  // Best deals first: 1+1 and stock-up items at the top.
+  function foundMatches() {
+    const r = state.results;
+    const deals = (r && r.deals) || [];
+    const onList = new Set([...state.list.products, ...state.list.meals]);
+    const seen = new Set();
+    const blocked = state.list.blocked || [];
+    const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products, blocked)]
+      .filter((m) => deals[m.deal] && onList.has(m.item) && !isBlocked(deals[m.deal], m.item, blocked))
+      .filter((m) => { const k = m.item + '|' + m.deal; if (seen.has(k)) return false; seen.add(k); return true; });
+    const score = (m) => dealFactor(deals[m.deal].deal) - (stapleOf(m.item).stockUp && isStockUpDeal(deals[m.deal]) ? 0.3 : 0);
+    return found.map((m, i) => ({ m, i })).sort((a, b) => score(a.m) - score(b.m) || a.i - b.i).map((x) => x.m);
+  }
+
+  const stapleOf = (name) => state.plan.staples[String(name).toLowerCase()] || cleanStaple(null, name);
 
   function renderFilters() {
     const deals = (state.results && state.results.deals) || [];
@@ -485,16 +687,321 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
   }
 
   function renderList() {
-    for (const [kind, id] of [['products', 'products'], ['meals', 'mealList']]) {
-      const ul = $(id);
-      ul.replaceChildren();
-      const items = state.list[kind] || [];
-      if (!items.length) ul.append(el('li', { class: 'empty' }, 'Nothing here yet.'));
-      items.forEach((name, index) => ul.append(chip(name, 'Delete ' + name, () => saveList(kind, items.filter((_, i) => i !== index)))));
+    const ul = $('mealList');
+    ul.replaceChildren();
+    const meals = state.list.meals || [];
+    if (!meals.length) ul.append(el('li', { class: 'empty' }, 'Nothing here yet.'));
+    meals.forEach((name, index) => ul.append(chip(name, 'Delete ' + name, () => saveList('meals', meals.filter((_, i) => i !== index)))));
+
+    // Products, grouped by category, each with its weekly amount and store.
+    const box = $('products');
+    box.replaceChildren();
+    const products = state.list.products || [];
+    if (!products.length) box.append(el('ul', { class: 'chips' }, el('li', { class: 'empty' }, 'Nothing here yet.')));
+    for (const [cat, label, icon] of CATEGORIES) {
+      const inCat = products.filter((p) => stapleOf(p).cat === cat);
+      if (!inCat.length) continue;
+      box.append(el('div', { class: 'catlabel' }, icon + ' ' + label));
+      const list = el('ul', { class: 'chips', style: 'margin-top:6px' });
+      for (const name of inCat) {
+        const st = stapleOf(name);
+        const c = chip(name, 'Delete ' + name, () => {
+          if (editing === name.toLowerCase()) editing = '';
+          saveList('products', products.filter((p) => p !== name));
+        });
+        c.classList.add('st-chip');
+        if (editing === name.toLowerCase()) c.classList.add('open');
+        c.firstChild.append(el('em', {}, (st.qty ? st.qty + '× ' : 'not weekly ') + '· ' + (st.store === 'cheapest' ? 'cheapest' : SHOP_NAME[st.store])));
+        c.firstChild.addEventListener('click', () => { editing = editing === name.toLowerCase() ? '' : name.toLowerCase(); renderList(); });
+        list.append(c);
+      }
+      box.append(list);
+      // The editor opens right under the group of the product you tapped.
+      if (inCat.some((p) => p.toLowerCase() === editing)) box.append(editorFor(inCat.find((p) => p.toLowerCase() === editing)));
+    }
+    $('starter').hidden = products.length >= 10;
+  }
+
+  function editorFor(name) {
+    const st = stapleOf(name);
+    const sel = (value, options) => {
+      const s = el('select');
+      for (const [v, t] of options) { const o = el('option', { value: v }, t); if (v === value) o.selected = true; s.append(o); }
+      return s;
+    };
+    const cat = sel(st.cat, CATEGORIES.map(([k, l, i]) => [k, i + ' ' + l]));
+    const where = sel(st.store, [['cheapest', 'Cheapest (follows the acties)'], ['ah', 'AH delivery'], ['vomar', 'Vomar']]);
+    const qty = el('input', { type: 'number', inputmode: 'decimal', min: '0', max: '50', step: '1', value: String(st.qty) });
+    const price = el('input', { type: 'number', inputmode: 'decimal', min: '0', step: '0.01', placeholder: 'optional', value: st.price == null ? '' : String(st.price) });
+    const stock = el('input', { type: 'checkbox' });
+    stock.checked = st.stockUp;
+    const save = () => {
+      state.plan.staples[editing] = cleanStaple({
+        cat: cat.value, store: where.value, qty: Number(qty.value || 0),
+        price: price.value === '' ? null : Number(price.value), stockUp: stock.checked,
+      }, name);
+      changedPlan();
+    };
+    for (const input of [cat, where, qty, price, stock]) input.addEventListener('change', save);
+    const close = el('button', { class: 'btn', type: 'button' }, 'Done');
+    close.addEventListener('click', () => { editing = ''; renderList(); });
+    return (el('div', { class: 'editor' },
+      el('div', { class: 'ttl' }, name),
+      el('div', { class: 'grid2' },
+        el('label', { class: 'f' }, 'Per week (0 = only now and then)', qty),
+        el('label', { class: 'f' }, 'Normal price per unit €', price)),
+      el('label', { class: 'f' }, 'Where we buy it', where),
+      el('label', { class: 'f' }, 'Category', cat),
+      el('label', { class: 'chk' }, stock, 'Buy extra when it is 1+1 or half price (keeps well)'),
+      el('div', {}, close)));
+  }
+
+  // ---------- the week ----------
+
+  function weekLists() {
+    const deals = (state.results && state.results.deals) || [];
+    return splitWeek(state.list.products, state.plan, bestDeals(foundMatches(), deals));
+  }
+
+  function renderWeek() {
+    const plan = state.plan;
+    const { ah, vomar } = weekLists();
+    const ahT = totals(ah);
+    const voT = totals(vomar);
+    const s = plan.settings;
+    const delivery = ah.length ? s.delivery : 0;
+    const total = ahT.sum + voT.sum + delivery;
+    const d = new Date(plan.week.start + 'T12:00:00');
+    $('weekLabel').textContent = 'week of ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    // On Sunday the next week can be started; until then the button stays quiet.
+    const due = weekStart() > plan.week.start;
+    $('newWeek').className = due ? 'btn' : 'btn ghost';
+    $('newWeek').textContent = due ? 'Start the next week' : 'Start a new week';
+
+    // Spend bar: AH + Vomar + delivery against the target, with the old spend marked.
+    const scale = Math.max(total, s.baseline, s.target, 1) * 1.05;
+    const pct = (n) => Math.min(100, (n / scale) * 100) + '%';
+    const unknown = ahT.unknown + voT.unknown;
+    const diff = s.target - total;
+    $('spendCard').replaceChildren(
+      el('div', { class: 'of' }, 'Planned this week'),
+      el('div', {}, el('span', { class: 'big' }, euro(total)), el('span', { class: 'of' }, '  of ' + euro(s.target) + ' target')),
+      el('div', { class: 'bar', role: 'img', 'aria-label': 'Planned ' + euro(total) + ' of ' + euro(s.target) },
+        el('span', { class: 's-ah', style: 'width:' + pct(ahT.sum) }),
+        el('span', { class: 's-vomar', style: 'width:' + pct(voT.sum) }),
+        el('span', { class: 's-del', style: 'width:' + pct(delivery) }),
+        el('i', { class: 'mark', style: 'left:' + pct(s.target), title: 'Target' }),
+        el('i', { class: 'mark base', style: 'left:' + pct(s.baseline), title: 'Old spend' })),
+      el('div', { class: 'legend' },
+        el('span', {}, el('i', { style: 'background:var(--ah)' }), 'AH ' + euro(ahT.sum)),
+        el('span', {}, el('i', { style: 'background:var(--vomar)' }), 'Vomar ' + euro(voT.sum)),
+        el('span', {}, el('i', { style: 'background:var(--muted)' }), 'Delivery ' + euro(delivery)),
+        el('span', {}, '▍target · ', el('b', { class: 'over' }, '▍'), 'old ' + euro(s.baseline))),
+      el('div', { class: 'verdict ' + (diff >= 0 ? 'good' : 'over') },
+        (diff >= 0 ? euro(diff) + ' under target' : euro(-diff) + ' over target') + (unknown ? '' : ' · ' + euro(s.baseline - total) + ' less than before')),
+      unknown ? el('div', { class: 'of', style: 'margin-top:4px;font-size:13px' },
+        unknown + (unknown === 1 ? ' item has' : ' items have') + ' no price yet, so the real total is higher. Add prices under My list.') : null);
+
+    // Dinners
+    const box = $('dinners');
+    box.replaceChildren();
+    DAYS.forEach((day, i) => {
+      const input = el('input', { type: 'text', maxlength: '80', list: 'mealOptions', placeholder: 'Dinner', value: plan.week.dinners[i] || '' });
+      input.addEventListener('change', () => { plan.week.dinners[i] = input.value.trim(); changedPlan(); });
+      const cart = el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Add ingredients for ' + day, title: 'Add ingredients' }, '🛒');
+      cart.addEventListener('click', () => { ingredientsFor = ingredientsFor === i ? -1 : i; renderWeek(); });
+      const row = el('div', { class: 'dn' }, el('b', {}, day), input, cart);
+      if (ingredientsFor === i) {
+        const what = el('input', { type: 'text', placeholder: 'Missing ingredients, comma separated' });
+        const where = el('select', { 'aria-label': 'Store' }, el('option', { value: 'ah' }, 'AH'), el('option', { value: 'vomar' }, 'Vomar'));
+        const add = el('button', { class: 'btn', type: 'button' }, 'Add');
+        add.addEventListener('click', () => {
+          const names = what.value.split(',').map((x) => x.trim()).filter(Boolean);
+          for (const n of names) addExtra(n, where.value, plan.week.dinners[i] || day);
+          ingredientsFor = -1;
+          changedPlan();
+        });
+        row.append(el('div', { class: 'ing' }, what, where, add));
+        setTimeout(() => what.focus(), 0);
+      }
+      box.append(row);
+    });
+    const options = $('mealOptions');
+    options.replaceChildren(...[...(state.list.meals || []), ...((state.results && state.results.meals) || []).map((m) => m.title)]
+      .map((m) => el('option', { value: m })));
+    // Meal ideas around this week's acties: one tap puts it on the first free day.
+    const ideas = $('ideaChips');
+    ideas.replaceChildren();
+    for (const idea of ((state.results && state.results.meals) || []).slice(0, 6)) {
+      if (plan.week.dinners.includes(idea.title)) continue;
+      const b = el('button', { type: 'button', title: idea.why || '' }, '+ ' + idea.title);
+      b.addEventListener('click', () => {
+        const free = plan.week.dinners.findIndex((x) => !x);
+        if (free === -1) return;
+        plan.week.dinners[free] = idea.title;
+        changedPlan();
+      });
+      ideas.append(b);
+    }
+
+    // AH cart
+    const min = s.minOrder;
+    const meter = $('ahMeter');
+    meter.className = 'meter' + (ahT.sum >= min ? ' ok' : '');
+    meter.replaceChildren(
+      el('div', {}, ahT.sum >= min ? '✓ Above the ' + euro(min) + ' minimum order' : euro(min - ahT.sum) + ' to go for the ' + euro(min) + ' minimum order'),
+      el('div', { class: 'bar' }, el('span', { style: 'width:' + Math.min(100, (ahT.sum / (min || 1)) * 100) + '%' })));
+    // Filler warning: one-off items (not for a dinner) that only push the cart over the minimum.
+    const filler = ah.filter((l) => l.extra && !l.meal);
+    const without = totals(ah.filter((l) => !(l.extra && !l.meal))).sum;
+    $('ahWarn').replaceChildren(...(filler.length && without < min && ahT.sum >= min
+      ? [el('div', { class: 'warnbox' }, '⚠ ' + filler.map((l) => l.name).join(', ') + ' only push the cart over the minimum. Better: move a staple from Vomar to AH, or skip the delivery this week.')]
+      : []));
+    $('ahTotal').textContent = euro(ahT.sum) + (ahT.unknown ? ' + ' + ahT.unknown + ' unpriced' : '');
+    $('vomarTotal').textContent = euro(voT.sum) + (voT.unknown ? ' + ' + voT.unknown + ' unpriced' : '');
+    fillLines($('ahLines'), ah);
+    fillLines($('vomarLines'), vomar);
+  }
+
+  function fillLines(ul, lines) {
+    ul.replaceChildren();
+    if (!lines.length) { ul.append(el('li', { class: 'subtle' }, 'Nothing here this week.')); return; }
+    for (const l of lines) {
+      const to = l.store === 'ah' ? 'vomar' : 'ah';
+      const mv = el('button', { class: 'mv ' + to, type: 'button', 'aria-label': 'Move ' + l.name + ' to ' + SHOP_NAME[to] }, '→ ' + SHOP_NAME[to]);
+      mv.addEventListener('click', () => { state.plan.week.moved[l.key] = to; changedPlan(); });
+      const x = el('button', { class: 'x', type: 'button', 'aria-label': 'Not needed this week: ' + l.name }, '×');
+      x.addEventListener('click', () => {
+        if (l.extra) state.plan.week.extra = state.plan.week.extra.filter((e) => 'x:' + e.name.toLowerCase() !== l.key);
+        else state.plan.week.skip = [...state.plan.week.skip, l.key];
+        changedPlan();
+      });
+      ul.append(el('li', {},
+        el('span', { class: 'nm' }, l.qty + '× ' + l.name, l.meal ? el('small', {}, ' · for ' + l.meal) : null),
+        el('span', { class: 'est' }, l.est == null ? '' : euro(l.est)),
+        el('span', { style: 'display:flex;gap:2px;align-items:center' }, mv, x),
+        l.deal || l.otherDeal || l.stockUp ? el('span', { class: 'info' },
+          l.deal ? el('span', { class: 'pill' }, (l.deal.deal || l.deal.price) + ' · ' + l.deal.name) : null,
+          l.stockUp ? el('span', { class: 'pill stock' }, 'Stock up') : null,
+          l.otherDeal && (!l.deal || dealFactor(l.otherDeal.deal) < dealFactor(l.deal.deal))
+            ? el('span', { class: 'pill hint' }, SHOP_NAME[to] + ' has ' + (l.otherDeal.deal || l.otherDeal.price)) : null) : null));
     }
   }
 
-  function render() { renderDeals(); renderList(); renderBlocked(); }
+  function addExtra(name, store, meal = '') {
+    const w = state.plan.week;
+    if (w.extra.some((e) => e.name.toLowerCase() === name.toLowerCase())) return;
+    w.extra.push({ name, qty: 1, store, cat: guessCategory(name), price: null, meal });
+  }
+
+  function renderSpend() {
+    const plan = state.plan;
+    const form = $('spendForm');
+    const mine = plan.spend.find((e) => e.week === plan.week.start);
+    if (document.activeElement?.form !== form) {
+      for (const k of ['ah', 'vomar', 'other']) form.elements[k].value = mine && mine[k] ? String(mine[k]) : '';
+    }
+    const sf = $('settingsForm');
+    if (document.activeElement?.form !== sf) for (const k of ['target', 'baseline', 'minOrder', 'delivery']) sf.elements[k].value = String(plan.settings[k]);
+    const box = $('history');
+    box.replaceChildren();
+    if (!plan.spend.length) return;
+    const base = plan.settings.baseline;
+    const sum = (e) => e.ah + e.vomar + e.other;
+    // Savings per month against the old weekly spend.
+    const months = new Map();
+    for (const e of plan.spend) {
+      const m = e.week.slice(0, 7);
+      const cur = months.get(m) || { saved: 0, weeks: 0 };
+      cur.saved += base - sum(e); cur.weeks++;
+      months.set(m, cur);
+    }
+    const monthName = (m) => new Date(m + '-15').toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    box.append(
+      el('ul', { class: 'hist' }, ...[...months].slice(0, 6).map(([m, v]) => el('li', {},
+        el('b', {}, monthName(m)),
+        el('span', { class: v.saved >= 0 ? 'good' : 'over' }, (v.saved >= 0 ? 'saved ' : 'over by ') + euro(Math.abs(v.saved)) + ' in ' + v.weeks + (v.weeks === 1 ? ' week' : ' weeks'))))),
+      el('ul', { class: 'hist' }, ...plan.spend.slice(0, 8).map((e) => el('li', {},
+        el('span', {}, 'Week of ' + new Date(e.week + 'T12:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' })),
+        el('span', { class: sum(e) <= plan.settings.target ? 'good' : 'over' }, euro(sum(e)))))));
+  }
+
+  // ---------- shop checklist ----------
+
+  function renderShop() {
+    const lines = weekLists()[shopWhich];
+    $('shopVomar').setAttribute('aria-pressed', String(shopWhich === 'vomar'));
+    $('shopAh').setAttribute('aria-pressed', String(shopWhich === 'ah'));
+    $('strict').textContent = shopWhich === 'vomar' ? 'Stick to the list. Nothing extra today.' : 'Tick items off while you fill the AH basket.';
+    const checked = new Set(state.plan.week.checked);
+    const tickKey = (l) => shopWhich + '|' + l.key;
+    const done = lines.filter((l) => checked.has(tickKey(l))).length;
+    $('shopProgress').replaceChildren(
+      el('div', {}, lines.length ? done + ' of ' + lines.length + ' done' + (done === lines.length ? ' 🎉' : '') : ''),
+      lines.length ? el('div', { class: 'bar' }, el('span', { style: 'width:' + (done / lines.length) * 100 + '%' })) : '');
+    const box = $('shopList');
+    box.replaceChildren();
+    if (!lines.length) { box.append(empty('🧺', 'Nothing on this list. Plan the week first.')); return; }
+    for (const [cat, label, icon] of CATEGORIES) {
+      const inCat = lines.filter((l) => l.cat === cat);
+      if (!inCat.length) continue;
+      const ul = el('ul', { class: 'tick card' });
+      for (const l of inCat) {
+        const box2 = el('input', { type: 'checkbox' });
+        box2.checked = checked.has(tickKey(l));
+        box2.addEventListener('change', () => {
+          const set = new Set(state.plan.week.checked);
+          if (box2.checked) set.add(tickKey(l)); else set.delete(tickKey(l));
+          state.plan.week.checked = [...set];
+          changedPlan();
+        });
+        ul.append(el('li', { class: box2.checked ? 'done' : '' }, el('label', {},
+          box2, el('span', { class: 'q' }, l.qty + '×'), el('span', { class: 'nm' }, l.name),
+          l.deal ? el('span', { class: 'pill' }, l.deal.deal || l.deal.price) : null)));
+      }
+      box.append(el('div', { class: 'group' }, el('h3', {}, icon + ' ' + label), ul));
+    }
+  }
+
+  // ---------- saving the plan ----------
+  // Changes are collected for a moment and sent together (ticking items in the store is fast).
+  let planDirty = false;
+  let planTimer = null;
+  let planSaving = false;
+
+  function changedPlan() {
+    planDirty = true;
+    cache.set({ ...state, planDirty });
+    render();
+    savePlanSoon();
+  }
+
+  function savePlanSoon(delay = 1200) {
+    clearTimeout(planTimer);
+    planTimer = setTimeout(savePlan, delay);
+  }
+
+  async function savePlan() {
+    if (planSaving) { savePlanSoon(); return; }
+    if (!planDirty) return;
+    planSaving = true;
+    planDirty = false;
+    const sent = JSON.stringify(state.plan);
+    try {
+      await api('/api/plan', { method: 'PUT', body: sent });
+      $('offline').hidden = true;
+    } catch (err) {
+      planDirty = true;
+      if (err.status === 401) { store.clear(); showLogin('Wrong passcode.'); }
+      else if (!err.status) $('offline').hidden = false;
+      else { $('listMsg').textContent = 'Could not save the plan: ' + err.message; savePlanSoon(15000); }
+    }
+    planSaving = false;
+    cache.set({ ...state, planDirty });
+  }
+  window.addEventListener('online', () => { if (planDirty) savePlanSoon(0); });
+
+  function render() { renderDeals(); renderList(); renderBlocked(); renderWeek(); renderSpend(); renderShop(); }
 
   function renderBlocked() {
     const rules = state.list.blocked || [];
@@ -568,18 +1075,76 @@ import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
     });
   }
 
+  const TABS = { deals: 'tabDeals', week: 'tabWeek', shop: 'tabShop', list: 'tabList' };
   function selectTab(which) {
-    const dealsOn = which === 'deals';
-    $('tabDeals').setAttribute('aria-selected', String(dealsOn));
-    $('tabList').setAttribute('aria-selected', String(!dealsOn));
-    $('deals').hidden = !dealsOn;
-    $('list').hidden = dealsOn;
+    for (const [panel, tab] of Object.entries(TABS)) {
+      $(tab).setAttribute('aria-selected', String(panel === which));
+      $(panel).hidden = panel !== which;
+    }
+    try { localStorage.setItem('actietracker.tab', which); } catch {}
     window.scrollTo(0, 0);
   }
-  $('tabDeals').addEventListener('click', () => selectTab('deals'));
-  $('tabList').addEventListener('click', () => selectTab('list'));
+  for (const [panel, tab] of Object.entries(TABS)) $(tab).addEventListener('click', () => selectTab(panel));
+  try { const t = localStorage.getItem('actietracker.tab'); if (TABS[t]) selectTab(t); } catch {}
+
+  $('shopVomar').addEventListener('click', () => { shopWhich = 'vomar'; renderShop(); });
+  $('shopAh').addEventListener('click', () => { shopWhich = 'ah'; renderShop(); });
+
+  $('extraForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    const name = input.value.replace(/\s+/g, ' ').trim();
+    input.value = '';
+    if (!name) return;
+    addExtra(name, e.target.querySelector('select').value);
+    changedPlan();
+  });
+
+  $('spendForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target.elements;
+    const entry = { week: state.plan.week.start, ah: Number(f.ah.value || 0), vomar: Number(f.vomar.value || 0), other: Number(f.other.value || 0) };
+    state.plan.spend = [entry, ...state.plan.spend.filter((x) => x.week !== entry.week)];
+    state.plan = cleanPlan(state.plan);
+    document.activeElement?.blur();
+    changedPlan();
+  });
+
+  $('settingsForm').addEventListener('change', (e) => {
+    const f = e.currentTarget.elements;
+    state.plan.settings = { target: Number(f.target.value), baseline: Number(f.baseline.value), minOrder: Number(f.minOrder.value), delivery: Number(f.delivery.value) };
+    state.plan = cleanPlan(state.plan);
+    changedPlan();
+  });
+
+  $('newWeek').addEventListener('click', () => {
+    if (!confirm('Start a new week? Dinners, ticks, moves and one-off items are cleared. Staples and receipts stay.')) return;
+    const next = weekStart();
+    const start = next > state.plan.week.start ? next
+      : new Date(Date.parse(state.plan.week.start) + 7 * 86_400_000).toISOString().slice(0, 10);
+    state.plan.week = emptyWeek(start);
+    changedPlan();
+  });
+
+  $('copyAh').addEventListener('click', async () => {
+    const text = cartText(weekLists().ah, 'AH order for the week of ' + state.plan.week.start);
+    try { await navigator.clipboard.writeText(text); $('copyMsg').textContent = 'Copied. Paste it into your shopping bot or a note.'; }
+    catch { $('copyMsg').textContent = 'Could not copy on this device.'; }
+  });
+
+  $('starter').addEventListener('click', () => {
+    const have = new Set((state.list.products || []).map((p) => p.toLowerCase()));
+    const add = STARTER.filter((s) => !have.has(s.name.toLowerCase()));
+    // Products already on the list get the starter amounts too, unless they were set up before.
+    for (const s of STARTER) {
+      const k = s.name.toLowerCase();
+      if (!have.has(k) || !state.plan.staples[k]) state.plan.staples[k] = cleanStaple(s, s.name);
+    }
+    saveList('products', [...(state.list.products || []), ...add.map((s) => s.name)]);
+    changedPlan();
+  });
   $('search').addEventListener('input', renderAll);
-  $('logout').addEventListener('click', () => { store.clear(); passcode = ''; showLogin(''); });
+  $('logout').addEventListener('click', () => { store.clear(); cache.clear(); passcode = ''; showLogin(''); });
 
   passcode = store.get();
   if (passcode) load(); else showLogin('');
