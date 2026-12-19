@@ -65,8 +65,8 @@ For phone alerts: install the **ntfy** app and subscribe to the same topic name 
   the next address in that list is used automatically.
   - Albert Heijn: `ah-app` is the data behind the AH app (ah.nl itself blocks GitHub's servers). No AI needed.
   - Vomar: `publitas:folder-deze-week` is the online folder that vomar.nl shows; Gemini reads the page pictures.
-  - Dirk: the aanbiedingen page on dirk.nl, read by Gemini.
-- The check only counts as failed (red in the Actions tab) when no store could be read or the matching failed.
+  - Dirk: the aanbiedingen page on dirk.nl, read by Gemini. If Gemini fails, the schema.org offer list on that page is used as a partial fallback. GitHub's servers are sometimes blocked (HTTP 403); the fallback address is tried next.
+- The check counts as failed (red in the Actions tab) when matching failed, or when any store could not be read in that run. Older acties of an unread store are still saved and shown in the app for at most a week.
 
 ## For developers
 

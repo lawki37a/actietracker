@@ -10,7 +10,8 @@
   },
   // Storage for the product/meal list and the latest results.
   // Existing namespace "actietracker-kv".
-  // Slows down passcode guessing: at most 20 API calls per minute per visitor address.
+  // Required. Slows down passcode guessing: at most 20 API calls per minute per visitor address.
+  // The Worker refuses /api/ calls if this binding is missing.
   "ratelimits": [
     {
       "name": "API_LIMITER",

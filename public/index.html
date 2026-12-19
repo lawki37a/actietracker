@@ -435,6 +435,7 @@
 
 <script type="module">
 import { canon, liveMatches, blockRule, isBlocked } from '/match.js';
+import { dealExpired } from '/dates.js';
 import {
   CATEGORIES, STARTER, DAYS, cleanPlan, cleanStaple, emptyWeek, weekStart, bestDeals, splitWeek, totals,
   dealFactor, isStockUpDeal, cartText, euro, guessCategory,
@@ -485,6 +486,7 @@ import {
     if (!res.ok) {
       const err = new Error((data && data.error) || 'Request failed.');
       err.status = res.status;
+      err.data = data;
       throw err;
     }
     return data;
@@ -501,11 +503,11 @@ import {
     try {
       state = await api('/api/state');
       state.list = state.list || { products: [], meals: [] };
-      state.plan = cleanPlan(state.plan);
+      state.plan = { ...cleanPlan(state.plan), updatedAt: state.plan?.updatedAt || null };
       const pending = cache.get();
       // Ticks made offline that never reached the server: keep them.
       if (pending && pending.planDirty && pending.plan && pending.plan.week.start === state.plan.week.start) {
-        state.plan = cleanPlan(pending.plan);
+        state.plan = { ...cleanPlan(pending.plan), updatedAt: state.plan.updatedAt || pending.plan.updatedAt || null };
         planDirty = true;
         savePlanSoon(0);
       }
@@ -519,7 +521,7 @@ import {
       const saved = cache.get();
       if (!err.status && saved && saved.list) {
         // No connection: work from the copy on this device.
-        state = { ...saved, plan: cleanPlan(saved.plan) };
+        state = { ...saved, plan: { ...cleanPlan(saved.plan), updatedAt: saved.plan?.updatedAt || null } };
         planDirty = Boolean(saved.planDirty);
         $('offline').hidden = false;
         $('login').hidden = true;
@@ -587,7 +589,7 @@ import {
       }
     }
 
-    const deals = (r && r.deals) || [];
+    const deals = Array.isArray(r && r.deals) ? r.deals : [];
     const matches = $('matches');
     matches.replaceChildren();
     const found = foundMatches();
@@ -609,7 +611,7 @@ import {
       meals.append(empty('🍽️', 'No meal ideas yet.'));
     } else {
       ideas.forEach((idea, n) => {
-        const uses = (idea.uses || []).map((i) => deals[i]).filter(Boolean);
+        const uses = (idea.uses || []).map((i) => deals[i]).filter((d) => d && !dealExpired(d));
         meals.append(el('div', { class: 'card meal' },
           el('div', { class: 'ic', 'aria-hidden': 'true' }, MEAL_ICONS[n % MEAL_ICONS.length]),
           el('div', { style: 'flex:1;min-width:0' },
@@ -623,8 +625,9 @@ import {
       });
     }
 
-    $('allWrap').hidden = !deals.length;
-    $('allSummary').textContent = 'All acties this week (' + deals.length + ')';
+    const visibleDeals = deals.filter((d) => !dealExpired(d));
+    $('allWrap').hidden = !visibleDeals.length;
+    $('allSummary').textContent = 'All acties this week (' + visibleDeals.length + ')';
     renderFilters();
     renderAll();
   }
@@ -633,12 +636,13 @@ import {
   // Best deals first: 1+1 and stock-up items at the top.
   function foundMatches() {
     const r = state.results;
-    const deals = (r && r.deals) || [];
+    const deals = Array.isArray(r && r.deals) ? r.deals : [];
     const onList = new Set([...state.list.products, ...state.list.meals]);
     const seen = new Set();
     const blocked = state.list.blocked || [];
-    const found = [...((r && r.matches) || []), ...liveMatches(deals, state.list.products, blocked)]
-      .filter((m) => deals[m.deal] && onList.has(m.item) && !isBlocked(deals[m.deal], m.item, blocked))
+    const savedMatches = Array.isArray(r && r.matches) ? r.matches : [];
+    const found = [...savedMatches, ...liveMatches(deals, state.list.products, blocked)]
+      .filter((m) => deals[m.deal] && !dealExpired(deals[m.deal]) && onList.has(m.item) && !isBlocked(deals[m.deal], m.item, blocked))
       .filter((m) => { const k = m.item + '|' + m.deal; if (seen.has(k)) return false; seen.add(k); return true; });
     const score = (m) => dealFactor(deals[m.deal].deal) - (stapleOf(m.item).stockUp && isStockUpDeal(deals[m.deal]) ? 0.3 : 0);
     return found.map((m, i) => ({ m, i })).sort((a, b) => score(a.m) - score(b.m) || a.i - b.i).map((x) => x.m);
@@ -647,7 +651,7 @@ import {
   const stapleOf = (name) => state.plan.staples[String(name).toLowerCase()] || cleanStaple(null, name);
 
   function renderFilters() {
-    const deals = (state.results && state.results.deals) || [];
+    const deals = (Array.isArray(state.results && state.results.deals) ? state.results.deals : []).filter((d) => !dealExpired(d));
     const box = $('filters');
     box.replaceChildren();
     for (const key of ['', ...Object.keys(STORES)]) {
@@ -661,7 +665,7 @@ import {
   }
 
   function renderAll() {
-    const deals = ((state.results && state.results.deals) || []).filter((d) => !storeFilter || d.store === storeFilter);
+    const deals = (Array.isArray(state.results && state.results.deals) ? state.results.deals : []).filter((d) => !dealExpired(d) && (!storeFilter || d.store === storeFilter));
     const q = $('search').value.trim().toLowerCase();
     const box = $('all');
     box.replaceChildren();
@@ -759,7 +763,7 @@ import {
   // ---------- the week ----------
 
   function weekLists() {
-    const deals = (state.results && state.results.deals) || [];
+    const deals = Array.isArray(state.results && state.results.deals) ? state.results.deals : [];
     return splitWeek(state.list.products, state.plan, bestDeals(foundMatches(), deals));
   }
 
@@ -988,11 +992,20 @@ import {
     planDirty = false;
     const sent = JSON.stringify(state.plan);
     try {
-      await api('/api/plan', { method: 'PUT', body: sent });
+      const saved = await api('/api/plan', { method: 'PUT', body: sent });
+      if (saved.plan?.updatedAt) state.plan.updatedAt = saved.plan.updatedAt;
       $('offline').hidden = true;
     } catch (err) {
       planDirty = true;
       if (err.status === 401) { store.clear(); showLogin('Wrong passcode.'); }
+      else if (err.status === 409) {
+        $('listMsg').textContent = 'The plan was changed on another device. Reloaded the latest copy.';
+        try {
+          const fresh = await api('/api/state');
+          state.plan = { ...cleanPlan(fresh.plan), updatedAt: fresh.plan?.updatedAt || null };
+          planDirty = false;
+        } catch {}
+      }
       else if (!err.status) $('offline').hidden = false;
       else { $('listMsg').textContent = 'Could not save the plan: ' + err.message; savePlanSoon(15000); }
     }
@@ -1025,19 +1038,26 @@ import {
     saveChain = saveChain.then(async () => {
       let failed = null;
       try {
-        const { products, meals, blocked } = state.list;
+        const { products, meals, blocked, updatedAt } = state.list;
         const saved = await api('/api/list', {
           method: 'PUT',
-          body: JSON.stringify({ products, meals, blocked: blocked || [] }),
+          body: JSON.stringify({ products, meals, blocked: blocked || [], updatedAt: updatedAt || null }),
         });
         // Only take over the server's copy when nothing newer is waiting, or it would undo those edits.
         if (queued === 1) state.list = saved.list;
+        else state.list = { ...state.list, updatedAt: saved.list.updatedAt };
       } catch (err) {
         failed = err;
       }
       queued--;
       if (failed) {
         if (failed.status === 401) { store.clear(); showLogin('Wrong passcode.'); return; }
+        if (failed.status === 409 && failed.data?.list) {
+          state.list = failed.data.list;
+          $('listMsg').textContent = 'The list was changed on another device. Reloaded the latest copy.';
+          render();
+          return;
+        }
         $('listMsg').textContent = 'Could not save: ' + failed.message;
         // Later edits already in the queue send the full list again, so they carry this one along.
         // When nothing is waiting, show what the server really has instead of rolling back blindly.
@@ -1105,7 +1125,7 @@ import {
     const f = e.target.elements;
     const entry = { week: state.plan.week.start, ah: Number(f.ah.value || 0), vomar: Number(f.vomar.value || 0), other: Number(f.other.value || 0) };
     state.plan.spend = [entry, ...state.plan.spend.filter((x) => x.week !== entry.week)];
-    state.plan = cleanPlan(state.plan);
+    state.plan = { ...cleanPlan(state.plan), updatedAt: state.plan.updatedAt || null };
     document.activeElement?.blur();
     changedPlan();
   });
@@ -1113,7 +1133,7 @@ import {
   $('settingsForm').addEventListener('change', (e) => {
     const f = e.currentTarget.elements;
     state.plan.settings = { target: Number(f.target.value), baseline: Number(f.baseline.value), minOrder: Number(f.minOrder.value), delivery: Number(f.delivery.value) };
-    state.plan = cleanPlan(state.plan);
+    state.plan = { ...cleanPlan(state.plan), updatedAt: state.plan.updatedAt || null };
     changedPlan();
   });
 

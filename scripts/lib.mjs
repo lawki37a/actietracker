@@ -1,5 +1,7 @@
 // Small helpers for the daily folder check. No external packages.
 
+export { isoDateInAmsterdam, untilIso, dealExpired, isIsoDate } from '../public/dates.js';
+
 const ENTITIES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', euro: '€',
   eacute: 'é', egrave: 'è', euml: 'ë', iuml: 'ï', ouml: 'ö', uuml: 'ü', ccedil: 'ç',
@@ -151,38 +153,11 @@ export function todayInAmsterdam(now = new Date()) {
   }).format(now);
 }
 
-// "2026-12-07" in Amsterdam time, used to compare with the dates in store data.
-export function isoDateInAmsterdam(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(now);
-}
-
 const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 // "2026-12-07" -> "7 dec"
 export function shortDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}` : '';
-}
-
-// Month names as stores and Gemini write them ("13 dec", "13 december", "13 mrt", "13 mar").
-const MONTH_PREFIXES = { jan: 1, feb: 2, mrt: 3, maa: 3, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dec: 12 };
-
-// The last day of an actie as "2026-12-13", from text like "13 dec" (no year). null when it cannot be read.
-export function untilIso(until, now = new Date()) {
-  const m = /(\d{1,2})\s*([a-zA-Z]{3,})/.exec(String(until || ''));
-  const month = m && MONTH_PREFIXES[m[2].slice(0, 3).toLowerCase()];
-  if (!month) return null;
-  const today = isoDateInAmsterdam(now);
-  const year = Number(today.slice(0, 4));
-  const iso = (y) => `${y}-${String(month).padStart(2, '0')}-${String(Number(m[1])).padStart(2, '0')}`;
-  // An end date more than half a year back is really next year's ("5 jan" read in December).
-  const limit = Date.parse(today) - 183 * 86_400_000;
-  return Date.parse(iso(year)) < limit ? iso(year + 1) : iso(year);
-}
-
-// True when the actie has an end date that is before today. Acties without a readable end date are never expired here.
-export function dealExpired(deal, now = new Date()) {
-  const end = untilIso(deal?.until, now);
-  return end !== null && end < isoDateInAmsterdam(now);
 }
 
 const euro = (n) => (typeof n === 'number' && n > 0 ? '€ ' + n.toFixed(2).replace('.', ',') : '');
@@ -238,6 +213,38 @@ export function publitasPages(spreads, host = 'https://view.publitas.com') {
 // How many price-like bits a text holds. A page without them holds no acties (menus, recipes).
 export function priceSignals(text) {
   return (String(text).match(/€|\d[,.]\d{2}\b|\d\s?\+\s?\d\s+gratis|halve prijs|% korting/gi) || []).length;
+}
+
+// Dirk (and similar shops) publish a schema.org ItemList of current offers inside the page.
+// Used when Gemini cannot read the page, or as extra deals next to the visible text.
+export function schemaDeals(html) {
+  const out = [];
+  const re = /<script\b[^>]*type\s*=\s*"application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
+  let m;
+  while ((m = re.exec(String(html)))) {
+    let data;
+    try { data = JSON.parse(m[1]); } catch { continue; }
+    const nodes = Array.isArray(data) ? data : Array.isArray(data?.['@graph']) ? data['@graph'] : [data];
+    for (const node of nodes) {
+      const items = node?.['@type'] === 'ItemList' ? node.itemListElement : null;
+      if (!Array.isArray(items)) continue;
+      for (const entry of items) {
+        const item = entry?.item || entry;
+        const name = typeof item?.name === 'string' ? item.name : '';
+        const price = item?.offers?.price ?? item?.offers?.[0]?.price;
+        if (!name || price == null || price === '') continue;
+        const n = Number(price);
+        out.push({
+          name,
+          deal: '',
+          price: Number.isFinite(n) ? '€ ' + n.toFixed(2).replace('.', ',') : String(price),
+          from: '',
+          until: '',
+        });
+      }
+    }
+  }
+  return out;
 }
 
 const dealKey = (d) => [d.store, d.name, d.deal, d.price].join('|').toLowerCase();

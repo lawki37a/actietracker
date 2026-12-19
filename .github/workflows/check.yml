@@ -39,6 +39,6 @@ jobs:
             git add data/last-run.json
             git diff --cached --quiet || git commit -m "Run report $(date -u +%F)"
             # Someone may have changed the repository during the run: take that in first.
-            git pull --rebase --autostash || true
-            git push || true
+            git pull --rebase --autostash
+            git push
           fi
