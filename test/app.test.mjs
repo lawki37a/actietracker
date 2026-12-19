@@ -479,3 +479,96 @@ test('daily check: a store whose main page failed is marked partial, not up to d
   const r2 = await run({ env: SETTINGS, fetchFn: laterFails.fetchFn, sources, ...quiet });
   assert.equal(r2.report.stores.dirk.partial, false);
 });
+
+// ---- weekly plan ----
+import {
+  parseEuro, dealFactor, weekStart, cleanPlan, splitWeek, bestDeals, totals, guessCategory, cartText,
+} from '../public/plan.js';
+
+test('plan: prices and actie discounts are read roughly right', () => {
+  assert.equal(parseEuro('€ 2,49'), 2.49);
+  assert.equal(parseEuro('3,-'), 3);
+  assert.equal(parseEuro('geen'), null);
+  assert.equal(dealFactor('1+1 gratis'), 0.5);
+  assert.equal(dealFactor('2e halve prijs'), 0.75);
+  assert.equal(dealFactor('25% korting'), 0.75);
+  assert.equal(dealFactor('2 voor 5,00'), 1);
+});
+
+test('plan: on Sunday you plan the week that starts tomorrow', () => {
+  assert.equal(weekStart(new Date('2026-12-19T10:00:00Z')), '2026-12-14'); // Saturday
+  assert.equal(weekStart(new Date('2026-12-20T10:00:00Z')), '2026-12-21'); // Sunday
+  assert.equal(weekStart(new Date('2026-12-21T10:00:00Z')), '2026-12-21'); // Monday
+});
+
+test('plan: cleanPlan fills defaults and drops junk', () => {
+  const p = cleanPlan({
+    staples: { Kipfilet: { qty: '2', store: 'jumbo', cat: 'x', price: -1, stockUp: 1 } },
+    week: { start: 'nope', dinners: ['Fajitas', 42], moved: { kipfilet: 'ah', melk: 'dirk' }, extra: [{ name: 'Wraps', store: 'ah' }, { name: '' }] },
+    settings: { target: 'abc' },
+    spend: [{ week: '2026-12-14', ah: 120, vomar: '95,50' }, { week: 'bad' }],
+  }, new Date('2026-12-20T10:00:00Z'));
+  assert.deepEqual(p.staples.kipfilet, { cat: 'protein', qty: 2, store: 'cheapest', price: null, stockUp: true });
+  assert.equal(p.week.start, '2026-12-21');
+  assert.equal(p.week.dinners.length, 7);
+  assert.equal(p.week.dinners[0], 'Fajitas');
+  assert.equal(p.week.dinners[1], '');
+  assert.deepEqual(p.week.moved, { kipfilet: 'ah' });
+  assert.equal(p.week.extra.length, 1);
+  assert.equal(p.settings.target, 290);
+  assert.deepEqual(p.spend, [{ week: '2026-12-14', ah: 120, vomar: 95.5, other: 0 }]);
+});
+
+test('plan: the split follows the store choice, the acties and one-tap moves', () => {
+  const deals = [
+    { store: 'ah', name: 'AH Kipfilet', deal: '1+1 gratis' },
+    { store: 'vomar', name: 'Vomar Kipfilet', deal: '25% korting' },
+    { store: 'vomar', name: 'Bananen', deal: '2e halve prijs' },
+  ];
+  const found = [{ item: 'Kipfilet', deal: 0 }, { item: 'Kipfilet', deal: 1 }, { item: 'Bananen', deal: 2 }];
+  const plan = cleanPlan({
+    staples: {
+      kipfilet: { cat: 'protein', qty: 2, store: 'cheapest', price: 5, stockUp: true },
+      bananen: { cat: 'produce', qty: 2, store: 'vomar', price: 2 },
+      melk: { cat: 'dairy', qty: 6, store: 'ah', price: 1 },
+      koffie: { cat: 'pantry', qty: 1, store: 'ah' },
+      zout: { cat: 'pantry', qty: 0, store: 'ah' },
+    },
+    week: { extra: [{ name: 'Wraps', store: 'vomar', meal: 'Fajitas' }], skip: [] },
+  });
+  const best = bestDeals(found, deals);
+  let { ah, vomar } = splitWeek(['Kipfilet', 'Bananen', 'Melk', 'Koffie', 'Zout'], plan, best);
+  assert.deepEqual(ah.map((l) => l.name), ['Melk', 'Kipfilet', 'Koffie']); // walking order: dairy, protein, pantry
+  assert.deepEqual(vomar.map((l) => l.name), ['Bananen', 'Wraps']);
+  const kip = ah.find((l) => l.name === 'Kipfilet');
+  assert.equal(kip.est, 5); // 2 × €5 at 1+1
+  assert.equal(kip.stockUp, true);
+  assert.equal(kip.otherDeal.store, 'vomar');
+  assert.deepEqual(totals(ah), { sum: 11, unknown: 1 });
+  assert.match(cartText(ah), /2× Kipfilet \(Bonus: AH Kipfilet, 1\+1 gratis\)/);
+
+  plan.week.moved.kipfilet = 'vomar';
+  plan.week.skip = ['melk'];
+  ({ ah, vomar } = splitWeek(['Kipfilet', 'Bananen', 'Melk', 'Koffie'], plan, best));
+  assert.deepEqual(ah.map((l) => l.name), ['Koffie']);
+  assert.equal(vomar.find((l) => l.name === 'Kipfilet').est, 7.5); // 2 × €5 at 25% off
+});
+
+test('plan: categories are guessed from the name', () => {
+  assert.equal(guessCategory('Halfvolle melk'), 'dairy');
+  assert.equal(guessCategory('Bananen'), 'produce');
+  assert.equal(guessCategory('Toiletpapier'), 'household');
+  assert.equal(guessCategory('Iets raars'), 'other');
+});
+
+test('worker: saves and cleans the weekly plan, and returns it with the state', async () => {
+  const env = fakeEnv();
+  const empty = await (await call(env, '/api/state')).json();
+  assert.equal(empty.plan.settings.target, 290);
+  const res = await call(env, '/api/plan', { method: 'PUT', body: { staples: { melk: { qty: 6, store: 'ah' } }, week: { checked: ['vomar|melk'] } } });
+  assert.equal(res.status, 200);
+  const state = await (await call(env, '/api/state')).json();
+  assert.equal(state.plan.staples.melk.qty, 6);
+  assert.deepEqual(state.plan.week.checked, ['vomar|melk']);
+  assert.equal((await call(env, '/api/plan', { method: 'PUT', body: undefined })).status, 400);
+});

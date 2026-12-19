@@ -2,7 +2,10 @@
 // Serves the page and stores two things in KV:
 //   "list"    -> the products and meals the household usually buys/eats
 //   "results" -> the outcome of the latest folder check (written by the GitHub job)
+//   "plan"    -> the weekly plan: staple details, this week's lists and dinners, settings, spend history
 // Every /api/ call needs the passcode (Worker secret APP_PASSCODE).
+
+import { cleanPlan } from '../public/plan.js';
 
 const MAX_ITEMS = 200;
 const MAX_ITEM_LENGTH = 80;
@@ -94,11 +97,12 @@ async function handleApi(request, env, path) {
   }
 
   if (path === '/api/state' && request.method === 'GET') {
-    const [list, results] = await Promise.all([
+    const [list, results, plan] = await Promise.all([
       readJson(env, 'list', { products: [], meals: [] }),
       readJson(env, 'results', null),
+      readJson(env, 'plan', null),
     ]);
-    return json({ list, results });
+    return json({ list, results, plan: cleanPlan(plan) });
   }
 
   if (path === '/api/list' && request.method === 'PUT') {
@@ -120,6 +124,20 @@ async function handleApi(request, env, path) {
     };
     await env.KV.put('list', JSON.stringify(list));
     return json({ list });
+  }
+
+  if (path === '/api/plan' && request.method === 'PUT') {
+    const text = await request.text();
+    if (text.length > 200_000) return json({ error: 'Plan too large.' }, 413);
+    let body;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return json({ error: 'Invalid data.' }, 400);
+    }
+    const plan = { ...cleanPlan(body), updatedAt: new Date().toISOString() };
+    await env.KV.put('plan', JSON.stringify(plan));
+    return json({ plan });
   }
 
   if (path === '/api/results' && request.method === 'PUT') {
