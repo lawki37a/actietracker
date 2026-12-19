@@ -12,6 +12,7 @@ function fakeEnv(passcode = 'geheim') {
   const data = new Map();
   return {
     APP_PASSCODE: passcode,
+    API_LIMITER: { async limit() { return { success: true }; } },
     KV: {
       async get(key, type) {
         const v = data.get(key);
@@ -49,7 +50,8 @@ test('worker: saves, cleans and returns the list', async () => {
 test('worker: deleting an item is saving the list without it', async () => {
   const env = fakeEnv();
   await call(env, '/api/list', { method: 'PUT', body: { products: ['Kipfilet', 'Yoghurt'], meals: [] } });
-  await call(env, '/api/list', { method: 'PUT', body: { products: ['Yoghurt'], meals: [] } });
+  const first = await (await call(env, '/api/state')).json();
+  await call(env, '/api/list', { method: 'PUT', body: { products: ['Yoghurt'], meals: [], updatedAt: first.list.updatedAt } });
   const state = await (await call(env, '/api/state')).json();
   assert.deepEqual(state.list.products, ['Yoghurt']);
 });
@@ -185,7 +187,7 @@ function fakeInternet({ env, pages, geminiFails = false }) {
       const answer = prompt.includes('Task 1')
         ? { matches: [{ item: 'Kipfilet', deal: 0 }], meals: [{ title: 'Kip met rijst', why: 'Kipfilet is on actie.', uses: [0] }] }
         : { deals: [
-            { name: 'AH Kipfilet', deal: '1+1 gratis', price: '', from: '7 dec', until: '13 dec' },
+            { name: 'AH Kipfilet', deal: '1+1 gratis', price: '', from: '7 dec', until: '31 dec' },
             { name: 'Optimel drinkyoghurt', deal: '', price: '€ 0,99' },
             { name: 'Blue Band vloeibaar', deal: '1+1 gratis' },
           ] };
@@ -294,7 +296,8 @@ test('daily check: a store that cannot be read keeps its earlier acties, marked 
   // Next day Dirk is blocked everywhere.
   const bad = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200 } });
   const { ok, report } = await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-07T05:00:00Z'), ...quiet });
-  assert.equal(ok, true, 'one unreadable store does not fail the run');
+  assert.equal(ok, false, 'one unreadable store fails the run');
+  assert.match(report.error, /dirk/);
   assert.equal(report.stores.dirk.ok, false);
   assert.equal(report.stores.dirk.stale, true);
   const { results } = await (await call(env, '/api/state')).json();
@@ -305,6 +308,7 @@ test('daily check: a store that cannot be read keeps its earlier acties, marked 
 
   // Eight days later the old Dirk acties are too old to show.
   const later = await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-14T06:00:00Z'), ...quiet });
+  assert.equal(later.ok, false);
   assert.equal(later.report.stores.dirk.stale, undefined);
   const after = (await (await call(env, '/api/state')).json()).results;
   assert.equal(after.deals.filter((d) => d.store === 'dirk').length, 0);
@@ -443,7 +447,13 @@ test('untilIso and dealExpired read end dates without a year', () => {
   assert.equal(untilIso('1 mrt', new Date('2026-12-30T10:00:00Z')), '2027-03-01');
   assert.equal(untilIso('', now), null);
   assert.equal(untilIso('volgende week', now), null);
+  assert.equal(untilIso('31 feb', now), null);
+  assert.equal(untilIso('32 dec', now), null);
+  assert.equal(untilIso('24-12-2026', now), '2026-12-24');
+  assert.equal(untilIso('24/12/2026', now), '2026-12-24');
+  assert.equal(untilIso('24-12', now), '2026-12-24');
   assert.equal(dealExpired({ until: '6 dec' }, now), true);
+  assert.equal(dealExpired({ until: '24-12-2026' }, now), false);
   assert.equal(dealExpired({ until: '7 dec' }, now), false, 'still valid on its last day');
   assert.equal(dealExpired({ until: '13 dec' }, now), false);
   assert.equal(dealExpired({}, now), false);
@@ -452,10 +462,21 @@ test('untilIso and dealExpired read end dates without a year', () => {
 test('daily check: kept old acties drop out once their end date has passed', async () => {
   const env = fakeEnv();
   const good = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
-  await run({ env: SETTINGS, fetchFn: good.fetchFn, sources: SOURCES, now: new Date('2026-12-10T05:00:00Z'), ...quiet });
+  const endingSoon = async (url, options = {}) => {
+    const res = await good.fetchFn(url, options);
+    if (!String(url).startsWith('https://generativelanguage.googleapis.com')) return res;
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text || text.includes('Task 1')) return Response.json(data);
+    const answer = JSON.parse(text);
+    for (const deal of answer.deals || []) if (deal.name === 'AH Kipfilet') deal.until = '13 dec';
+    return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }] });
+  };
+  await run({ env: SETTINGS, fetchFn: endingSoon, sources: SOURCES, now: new Date('2026-12-10T05:00:00Z'), ...quiet });
   const bad = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200 } });
   // Four days later: young enough to keep, but "AH Kipfilet" ended on 13 dec.
-  await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-14T05:00:00Z'), ...quiet });
+  const kept = await run({ env: SETTINGS, fetchFn: bad.fetchFn, sources: SOURCES, now: new Date('2026-12-14T05:00:00Z'), ...quiet });
+  assert.equal(kept.ok, false);
   const { results } = await (await call(env, '/api/state')).json();
   const dirk = results.deals.filter((d) => d.store === 'dirk');
   assert.equal(dirk.length, 2);
@@ -493,6 +514,8 @@ test('plan: prices and actie discounts are read roughly right', () => {
   assert.equal(dealFactor('2e halve prijs'), 0.75);
   assert.equal(dealFactor('25% korting'), 0.75);
   assert.equal(dealFactor('2 voor 5,00'), 1);
+  assert.equal(dealFactor('2 voor 5,00', 3), 0.833);
+  assert.equal(dealFactor('4 VOOR 7.99', 2.5), 0.799);
 });
 
 test('plan: on Sunday you plan the week that starts tomorrow', () => {
@@ -559,6 +582,9 @@ test('plan: categories are guessed from the name', () => {
   assert.equal(guessCategory('Bananen'), 'produce');
   assert.equal(guessCategory('Toiletpapier'), 'household');
   assert.equal(guessCategory('Iets raars'), 'other');
+  assert.equal(guessCategory('Pindakaas'), 'kids');
+  assert.equal(guessCategory('Tomatenblokjes'), 'pantry');
+  assert.equal(guessCategory('Appelsap'), 'pantry');
 });
 
 test('worker: saves and cleans the weekly plan, and returns it with the state', async () => {
@@ -572,3 +598,107 @@ test('worker: saves and cleans the weekly plan, and returns it with the state', 
   assert.deepEqual(state.plan.week.checked, ['vomar|melk']);
   assert.equal((await call(env, '/api/plan', { method: 'PUT', body: undefined })).status, 400);
 });
+
+test('live matching: Dutch compound false positives stay out, kip still finds kipfilet', async () => {
+  const { dealMatchesItem } = await import('../public/match.js');
+  assert.equal(dealMatchesItem({ name: 'Pindakaas' }, 'kaas'), false);
+  assert.equal(dealMatchesItem({ name: 'AH Pindakaas' }, 'kaas'), false);
+  assert.equal(dealMatchesItem({ name: 'AH Tandpasta' }, 'pasta'), false);
+  assert.equal(dealMatchesItem({ name: 'AH Graham crackers' }, 'ham'), false);
+  assert.equal(dealMatchesItem({ name: 'AH Kipfilet' }, 'kip'), true);
+  assert.equal(dealMatchesItem({ name: 'AH Scharrelkipfilet' }, 'kipfilet'), true);
+  assert.equal(dealMatchesItem({ name: 'AH Kaas jong belegen' }, 'kaas'), true);
+  assert.equal(dealMatchesItem({ name: 'AH Smeerkaas' }, 'kaas'), true);
+});
+
+test('schemaDeals reads Dirk ItemList offers from the page', async () => {
+  const { schemaDeals } = await import('../scripts/lib.mjs');
+  const html = `<script type="application/ld+json">${JSON.stringify({
+    '@graph': [{ '@type': 'ItemList', itemListElement: [
+      { item: { name: 'Granaatappel', offers: { price: 1.29 } } },
+      { item: { name: 'Campina yoghurt', offers: { price: 1.69 } } },
+      { item: { name: 'Actie kipfilet', offers: { price: 8.49 } } },
+    ] }],
+  })}</script>`;
+  const deals = schemaDeals(html);
+  assert.equal(deals.length, 3);
+  assert.equal(deals[0].name, 'Granaatappel');
+  assert.equal(deals[0].price, '€ 1,29');
+  assert.deepEqual(schemaDeals('<html></html>'), []);
+});
+
+test('plan: impossible calendar dates are rejected', () => {
+  const p = cleanPlan({ week: { start: '2026-13-40' }, spend: [{ week: '2026-02-31', ah: 10 }] }, new Date('2026-12-20T10:00:00Z'));
+  assert.equal(p.week.start, '2026-12-21');
+  assert.deepEqual(p.spend, []);
+});
+
+test('worker: rejects results with the wrong field types and keeps a valid payload', async () => {
+  const env = fakeEnv();
+  assert.equal((await call(env, '/api/results', { method: 'PUT', body: { deals: [], matches: 'nope' } })).status, 400);
+  assert.equal((await call(env, '/api/results', { method: 'PUT', body: { deals: 'nope', matches: [] } })).status, 400);
+  const ok = await call(env, '/api/results', {
+    method: 'PUT',
+    body: {
+      deals: [{ store: 'ah', name: 'Kipfilet', deal: '1+1', price: '', from: '', until: '13 dec' }],
+      matches: [{ item: 'Kipfilet', deal: 0 }],
+      meals: [{ title: 'Kip', why: 'actie', uses: [0] }],
+      stores: { ah: { ok: true, count: 1 } },
+    },
+  });
+  assert.equal(ok.status, 200);
+  const state = await (await call(env, '/api/state')).json();
+  assert.equal(state.results.deals[0].name, 'Kipfilet');
+  assert.deepEqual(state.results.matches, [{ item: 'Kipfilet', deal: 0 }]);
+});
+
+test('worker: stale list or plan writes get 409, and a missing rate limiter is refused', async () => {
+  const env = fakeEnv();
+  await call(env, '/api/list', { method: 'PUT', body: { products: ['Melk'], meals: [] } });
+  const first = await (await call(env, '/api/state')).json();
+  const stale = await call(env, '/api/list', { method: 'PUT', body: { products: ['Kaas'], meals: [], updatedAt: 'yesterday' } });
+  assert.equal(stale.status, 409);
+  const fresh = await call(env, '/api/list', { method: 'PUT', body: { products: ['Kaas'], meals: [], updatedAt: first.list.updatedAt } });
+  assert.equal(fresh.status, 200);
+
+  await call(env, '/api/plan', { method: 'PUT', body: { staples: { melk: { qty: 2 } } } });
+  const planState = await (await call(env, '/api/state')).json();
+  assert.equal((await call(env, '/api/plan', { method: 'PUT', body: { staples: { melk: { qty: 3 } }, updatedAt: 'old' } })).status, 409);
+  assert.equal((await call(env, '/api/plan', { method: 'PUT', body: { staples: { melk: { qty: 3 } }, updatedAt: planState.plan.updatedAt } })).status, 200);
+
+  const noLimiter = { ...env, API_LIMITER: undefined };
+  assert.equal((await call(noLimiter, '/api/state')).status, 503);
+});
+
+test('worker: API answers carry security headers', async () => {
+  const res = await call(fakeEnv(), '/api/state');
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
+});
+
+test('daily check: expired deals from a fresh read are not saved', async () => {
+  const env = fakeEnv();
+  const net = fakeInternet({ env, pages: { 'https://ah.test/bonus': 200, 'https://dirk.test/a': 200 } });
+  const fetchFn = async (url, options = {}) => {
+    if (String(url).startsWith('https://generativelanguage.googleapis.com')) {
+      const prompt = JSON.parse(options.body).contents[0].parts[0].text;
+      if (!prompt.includes('Task 1')) {
+        return Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify({ deals: [
+          { name: 'Oude kip', deal: '1+1', until: '6 dec' },
+          { name: 'Verse kip', deal: '1+1', until: '13 dec' },
+          { name: 'Verse yoghurt', deal: '25%', until: '13 dec' },
+          { name: 'Verse melk', price: '€ 1,00', until: '13 dec' },
+        ] }) }] } }] });
+      }
+    }
+    return net.fetchFn(url, options);
+  };
+  const { ok, report } = await run({ env: SETTINGS, fetchFn, sources: SOURCES, now: new Date('2026-12-10T08:00:00Z'), ...quiet });
+  assert.equal(ok, true);
+  assert.equal(report.stores.ah.count, 3);
+  const { results } = await (await call(env, '/api/state')).json();
+  assert.ok(!results.deals.some((d) => d.name === 'Oude kip'));
+  assert.equal(results.deals.filter((d) => d.store === 'ah').length, 3);
+});
+

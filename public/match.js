@@ -11,11 +11,25 @@ export function canon(text) {
 
 const words = (text) => canon(text).split(/[^a-z0-9]+/).filter((w) => w.length >= 2);
 
+// Compounds that contain a list word but mean something else.
+const FALSE_COMPOUNDS = {
+  kaas: new Set(['pindakaas']),
+  pasta: new Set(['tandpasta']),
+  ham: new Set(['graham', 'hamburger', 'hamsters', 'hamster']),
+};
+
 // A word of the actie fits a word of the product when it is the same word, a plural of it,
-// or a compound ending in it: "yoghurt" fits "drinkyoghurt", but "milk" does not fit "milka".
+// a longer form that starts with it ("kip" fits "kipfilet"), or a real compound ending in it
+// ("yoghurt" fits "drinkyoghurt"). Accidental suffixes such as kaas/pindakaas do not fit.
 function wordFits(dealWord, itemWord) {
-  if (dealWord === itemWord || dealWord.endsWith(itemWord)) return true;
-  return dealWord.startsWith(itemWord) && ['s', 'en', 'jes'].includes(dealWord.slice(itemWord.length));
+  if (dealWord === itemWord) return true;
+  if (FALSE_COMPOUNDS[itemWord]?.has(dealWord)) return false;
+  if (dealWord.startsWith(itemWord) && ['s', 'en', 'jes'].includes(dealWord.slice(itemWord.length))) return true;
+  // "kipfilet" starts with "kip"; "milka" starts with "milk" but the leftover is too short;
+  // "eieren" starts with "ei" but two-letter words stay exact/plural only.
+  if (itemWord.length >= 3 && dealWord.startsWith(itemWord) && dealWord.length - itemWord.length >= 4) return true;
+  if (dealWord.endsWith(itemWord) && dealWord.length > itemWord.length) return true;
+  return false;
 }
 
 // True when every word of the product fits a word in the name of the actie ("magere yoghurt" fits "Dirk magere jogurt 1 l").

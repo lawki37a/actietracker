@@ -1,6 +1,8 @@
 // The weekly plan: staples with quantities, the split into an AH delivery cart and a Vomar run list,
 // the dinner strip and the spend tracker. Pure functions, used by the page, the Worker and the tests.
 
+import { isIsoDate } from './dates.js';
+
 // Categories in the order you walk through a Vomar store.
 export const CATEGORIES = [
   ['produce', 'Produce', '🥕'],
@@ -21,14 +23,15 @@ export const DEFAULT_SETTINGS = { target: 290, baseline: 350, minOrder: 50, deli
 
 // A first guess of the category from the name, so new products land in a sensible group.
 const GUESS = [
+  // Specific names first, so "pindakaas" is not dairy and "tomatenblokjes" / "appelsap" are not produce.
+  ['kids', /pindakaas|hagelslag|jam|koek|biscuit|liga|snack|drinkpak|pakje|rozijn|chips|lunch/],
+  ['household', /toilet|wc|wasmiddel|afwas|vaatwas|tablet|luier|billendoek|tandpasta|shampoo|zeep|keuken|vuilniszak|schoonmaak/],
+  ['frozen', /diepvries|vissticks|ijs\b|frites|pizza/],
+  ['pantry', /tomatenblokjes|passata|appelsap|sinaasappelsap|appelmoes|pasta|spaghetti|macaroni|rijst|noodle|bloem|suiker|olie|saus|bonen|soep|koffie|thee|kruiden|zout|blik|pot|limonade|sap|water|cola|frisdrank/],
   ['produce', /banaan|banan|appel|peer|sinaas|mandarijn|druif|druiven|aardbei|bes|fruit|komkommer|tomaat|tomaten|paprika|wortel|ui$|uien|sla\b|broccoli|bloemkool|courgette|spinazie|aardappel|prei|champignon|avocado|citroen|kiwi|meloen|groente/],
   ['bread', /brood|bolletje|croissant|beschuit|cracker|ontbijt|muesli|cornflakes|havermout|granola/],
   ['dairy', /melk|yoghurt|yogurt|jogurt|kwark|vla|kaas|boter|room|ei$|eieren|zuivel/],
   ['protein', /kip|gehakt|vlees|worst|ham|spek|zalm|vis\b|tonijn|garnaal|tofu|tempeh|vega|burger|schnitzel|filet/],
-  ['kids', /hagelslag|pindakaas|jam|koek|biscuit|liga|snack|drinkpak|pakje|rozijn|chips|lunch/],
-  ['frozen', /diepvries|vissticks|ijs\b|frites|pizza/],
-  ['household', /toilet|wc|wasmiddel|afwas|vaatwas|tablet|luier|billendoek|tandpasta|shampoo|zeep|keuken|vuilniszak|schoonmaak/],
-  ['pantry', /pasta|spaghetti|macaroni|rijst|noodle|bloem|suiker|olie|saus|tomatenblokjes|passata|bonen|soep|koffie|thee|kruiden|zout|blik|pot|limonade|sap|water|cola|frisdrank/],
 ];
 export function guessCategory(name) {
   const n = String(name || '').toLowerCase();
@@ -73,7 +76,8 @@ export function parseEuro(text) {
 }
 
 // What share of the normal price you pay with this actie, roughly. 1 = no known discount.
-export function dealFactor(text) {
+// "N voor" needs the normal unit price; without it the factor stays 1.
+export function dealFactor(text, normalPrice) {
   const t = String(text || '').toLowerCase();
   if (/1\s*\+\s*1/.test(t)) return 0.5;
   if (/2\s*\+\s*1/.test(t)) return 2 / 3;
@@ -81,11 +85,20 @@ export function dealFactor(text) {
   if (/halve\s*prijs/.test(t)) return 0.5;
   const pct = /(\d{1,2})\s*%/.exec(t);
   if (pct) return 1 - Number(pct[1]) / 100;
+  const multi = /(\d+)\s*voor\s*€?\s*(\d+(?:[.,]\d{1,2})?)/.exec(t);
+  if (multi && typeof normalPrice === 'number' && normalPrice > 0) {
+    const n = Number(multi[1]);
+    const total = Number(multi[2].replace(',', '.'));
+    if (n > 1 && total > 0) return Math.min(1, Math.round((total / n / normalPrice) * 1000) / 1000);
+  }
   return 1;
 }
 
-// A deal worth buying extra of: 1+1, 2+1, 2e halve prijs, halve prijs, or 25% off or more.
-export const isStockUpDeal = (deal) => dealFactor(deal && deal.deal) <= 0.75;
+// A deal worth buying extra of: 1+1, 2+1, 2e halve prijs, halve prijs, N voor, or 25% off or more.
+export const isStockUpDeal = (deal) => {
+  const text = deal && deal.deal;
+  return dealFactor(text) <= 0.75 || /\d+\s*voor\s/.test(String(text || '').toLowerCase());
+};
 
 // ---------- dates ----------
 
@@ -133,7 +146,7 @@ export function cleanPlan(raw, now = new Date()) {
     if (k) staples[k] = cleanStaple(value, k);
   }
   const w = plan.week && typeof plan.week === 'object' ? plan.week : {};
-  const start = /^\d{4}-\d{2}-\d{2}$/.test(w.start) ? w.start : weekStart(now);
+  const start = isIsoDate(w.start) ? w.start : weekStart(now);
   const strings = (a, n, max = 80) => [...new Set((Array.isArray(a) ? a : []).map((s) => text(s, max).toLowerCase()).filter(Boolean))].slice(0, n);
   const moved = {};
   for (const [k, v] of Object.entries(w.moved && typeof w.moved === 'object' ? w.moved : {}).slice(0, 300)) {
@@ -166,7 +179,7 @@ export function cleanPlan(raw, now = new Date()) {
   };
   const byWeek = new Map();
   for (const e of Array.isArray(plan.spend) ? plan.spend : []) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e?.week)) continue;
+    if (!isIsoDate(e?.week)) continue;
     byWeek.set(e.week, { week: e.week, ah: num(e.ah, 0, 5000, 0), vomar: num(e.vomar, 0, 5000, 0), other: num(e.other, 0, 5000, 0) });
   }
   const spend = [...byWeek.values()].sort((a, b) => (a.week < b.week ? 1 : -1)).slice(0, 104);
@@ -190,9 +203,9 @@ export function bestDeals(found, deals) {
 }
 
 // Where an item goes when it says "cheapest": the store with the better actie, otherwise Vomar (usually a bit cheaper).
-function cheapestStore(best) {
-  const a = best?.ah ? dealFactor(best.ah.deal) : 1;
-  const v = best?.vomar ? dealFactor(best.vomar.deal) : 1;
+function cheapestStore(best, price) {
+  const a = best?.ah ? dealFactor(best.ah.deal, price) : 1;
+  const v = best?.vomar ? dealFactor(best.vomar.deal, price) : 1;
   if (best?.ah && a < v) return 'ah';
   return 'vomar';
 }
@@ -206,7 +219,7 @@ export function splitWeek(products, plan, best = {}) {
     const st = plan.staples[key] || cleanStaple(null, name);
     if (!st.qty || skip.has(key)) continue;
     const b = best[key] || {};
-    const store = plan.week.moved[key] || (st.store === 'cheapest' ? cheapestStore(b) : st.store);
+    const store = plan.week.moved[key] || (st.store === 'cheapest' ? cheapestStore(b, st.price) : st.store);
     lines.push(line({ key, name, qty: st.qty, cat: st.cat, price: st.price, store, b, stockUp: st.stockUp, extra: false }));
   }
   for (const x of plan.week.extra) {
@@ -223,7 +236,7 @@ export function splitWeek(products, plan, best = {}) {
 function line({ key, name, qty, cat, price, store, b, stockUp, extra, meal }) {
   const deal = b[store] || null;
   const other = b[store === 'ah' ? 'vomar' : 'ah'] || null;
-  const est = price == null ? null : Math.round(price * qty * dealFactor(deal && deal.deal) * 100) / 100;
+  const est = price == null ? null : Math.round(price * qty * dealFactor(deal && deal.deal, price) * 100) / 100;
   return { key, name, qty, cat, store, price, deal, otherDeal: other, est, stockUp: stockUp && Boolean(deal) && isStockUpDeal(deal), extra, meal: meal || '' };
 }
 

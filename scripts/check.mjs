@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import {
   htmlToText, embeddedData, parseJsonLoose, cleanDeals, cleanMatching, newMatches, todayInAmsterdam,
-  isoDateInAmsterdam, ahDeals, publitasPages, priceSignals, carryOver, dealExpired,
+  isoDateInAmsterdam, ahDeals, publitasPages, priceSignals, carryOver, dealExpired, schemaDeals,
 } from './lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -148,16 +148,19 @@ async function fetchPage(url, fetchFn, todayIso) {
       const data = embeddedData(html);
       if (data) text += '\n\nEMBEDDED PAGE DATA:\n' + data;
     }
+    const schema = schemaDeals(html);
     attempt.chars = text.length;
     attempt.priceSignals = priceSignals(text);
+    attempt.schemaDeals = schema.length;
     // Small peek at what the page holds, saved in the run report to help with fixing.
     const at = Math.max(0, text.search(/€|\bkorting\b|\bgratis\b/i) - 100);
     attempt.peek = text.slice(at, at + 500);
-    if (text.length < MIN_PAGE_CHARS || attempt.priceSignals < MIN_PRICE_SIGNALS) {
+    const readable = text.length >= MIN_PAGE_CHARS && attempt.priceSignals >= MIN_PRICE_SIGNALS;
+    if (!readable && !schema.length) {
       attempt.skipped = 'No acties on this page.';
       return { attempt };
     }
-    return { attempt, text };
+    return { attempt, text: readable ? text : '', deals: schema };
   } catch (err) {
     attempt.error = short(err);
     return { attempt };
@@ -276,7 +279,7 @@ Answer with JSON only:
 const sourceLabel = (url) =>
   url === 'ah-app' ? 'AH app' : url.startsWith('publitas:') ? 'online folder' : new URL(url).hostname;
 
-async function readStore(key, source, { gemini, fetchFn, today, todayIso, log }) {
+async function readStore(key, source, { gemini, fetchFn, today, todayIso, now, log }) {
   const status = { ok: false, count: 0, tried: [] };
   for (const group of [source.pages || [], source.fallback || []]) {
     const found = [];      // deals
@@ -303,6 +306,7 @@ async function readStore(key, source, { gemini, fetchFn, today, todayIso, log })
       if (!used && (page.deals?.length || page.text || page.pages?.length)) used = url;
     }
     if (texts.length) questions.push({ text: texts.join('\n\n'), images: [] });
+    const schemaOnly = found.length >= MIN_DEALS && !questions.length;
     for (const q of questions) {
       try {
         const answer = await gemini.ask(
@@ -312,14 +316,24 @@ async function readStore(key, source, { gemini, fetchFn, today, todayIso, log })
         status.error = String(err?.message || err).slice(0, 300);
         failures++;
         log(`  could not read acties: ${status.error}`);
-        if (err?.status === 401 || err?.status === 403) return { status, deals: [] };
+        if (err?.status === 401 || err?.status === 403) {
+          const fallbackDeals = cleanDeals(found, key).filter((d) => !dealExpired(d, now));
+          if (fallbackDeals.length >= MIN_DEALS) {
+            status.ok = true;
+            status.partial = true;
+            status.count = fallbackDeals.length;
+            status.source = sourceLabel(used);
+            return { status, deals: fallbackDeals };
+          }
+          return { status, deals: [] };
+        }
       }
     }
-    const deals = cleanDeals(found, key);
+    const deals = cleanDeals(found, key).filter((d) => !dealExpired(d, now));
     if (used) log(`  ${deals.length} acties read`);
     if (deals.length >= MIN_DEALS) {
       status.ok = true;
-      status.partial = failures > 0;
+      status.partial = failures > 0 || schemaOnly;
       status.count = deals.length;
       status.source = sourceLabel(used);
       return { status, deals };
@@ -366,7 +380,7 @@ export async function run({ env = process.env, fetchFn = fetch, sleep = realSlee
   let storesRead = 0;
   for (const [key, source] of Object.entries(sources)) {
     log(`${source.name}:`);
-    const result = await readStore(key, source, { gemini, fetchFn, today, todayIso, log });
+    const result = await readStore(key, source, { gemini, fetchFn, today, todayIso, now, log });
     const status = result.status;
     report.stores[key] = status;
     if (status.ok) {
@@ -467,10 +481,32 @@ export async function run({ env = process.env, fetchFn = fetch, sleep = realSlee
     }
   }
 
-  // The run counts as failed only when matching failed. A single store that could not be read
-  // is shown in the app and in the report, but does not fail the run.
+  // A store that could not be read, or whose acties are only the leftover from an earlier check,
+  // makes the run fail so the Actions tab turns red. Results are still saved and shown in the app.
+  const unread = Object.entries(report.stores).filter(([, s]) => !s.ok || s.stale).map(([key]) => key);
+  report.unreadStores = unread;
+  if (unread.length) {
+    report.error = `Could not read ${unread.join(', ')} in this check.`;
+    if (topic) {
+      try {
+        const res = await fetchFn('https://ntfy.sh', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            topic, title: 'Actietracker: store not read',
+            message: report.error + ' Older acties may still be shown in the app.',
+            click: appUrl, tags: ['warning'],
+          }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        report.storeAlert = res.ok;
+      } catch {
+        report.storeAlert = false;
+      }
+    }
+  }
+
   report.seconds = Math.round((Date.now() - startedAt) / 1000);
-  return { ok: report.matching.ok, report };
+  return { ok: report.matching.ok && unread.length === 0, report };
 }
 
 // Run directly: node scripts/check.mjs
