@@ -1,78 +1,72 @@
 {
-  "ranAt": "2026-12-19T10:51:51.304Z",
+  "ranAt": "2026-12-20T10:55:14.378Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 213,
+      "count": 214,
       "tried": [
         {
           "url": "ah-app",
           "apiCalls": 70,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 21320,
+          "apiProducts": 21236,
           "deals": 222,
           "status": 200
         }
       ],
-      "partial": false,
+      "partial": true,
       "source": "AH app",
-      "readAt": "2026-12-19T10:51:51.304Z"
+      "readAt": "2026-12-20T10:55:14.378Z"
     },
     "dirk": {
-      "ok": false,
-      "count": 64,
+      "ok": true,
+      "count": 249,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
-          "status": 403
-        },
-        {
-          "url": "https://www.supermarktscanner.nl/dirk-aanbiedingen",
           "status": 200,
-          "chars": 46,
-          "priceSignals": 0,
-          "peek": "Wacht terwijl de aanvraag wordt gecontroleerd…",
-          "skipped": "No acties on this page."
+          "chars": 20030,
+          "priceSignals": 144,
+          "schemaDeals": 91,
+          "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nza\n26 december\nAanbiedingen tot en met zaterdag\nAanbiedingen t/m za\nAanb"
         }
       ],
-      "stale": true,
-      "readAt": "2026-12-17T11:46:07.151Z"
+      "partial": false,
+      "source": "www.dirk.nl",
+      "readAt": "2026-12-20T10:55:14.378Z"
     },
     "vomar": {
       "ok": true,
-      "count": 371,
+      "count": 210,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
-          "status": 200,
-          "folder": "online-weekendfolder-week-51-387qzylkqa8w",
-          "pages": 50,
-          "images": 50,
-          "chars": 31437
-        },
-        {
-          "url": "publitas:folder-volgende-week",
           "status": 200,
           "folder": "online-weekfolder-week-52",
           "pages": 51,
           "images": 51,
           "chars": 27087
+        },
+        {
+          "url": "publitas:folder-volgende-week",
+          "status": 404
         }
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-19T10:51:51.304Z"
+      "readAt": "2026-12-20T10:55:14.378Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 2,
-    "meals": 2,
-    "newMatches": 1
+    "matches": 6,
+    "meals": 3,
+    "newMatches": 5
   },
   "saved": true,
   "notified": true,
   "model": "gemini-flash-lite-latest",
-  "seconds": 127
+  "unreadStores": [],
+  "seconds": 77
 }
