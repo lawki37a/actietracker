@@ -1,23 +1,23 @@
 {
-  "ranAt": "2026-12-22T12:49:04.606Z",
+  "ranAt": "2026-12-23T12:27:52.420Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 136,
+      "count": 137,
       "tried": [
         {
           "url": "ah-app",
           "apiCalls": 70,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 19002,
-          "deals": 136,
+          "apiProducts": 19004,
+          "deals": 137,
           "status": 200
         }
       ],
       "partial": true,
       "source": "AH app",
-      "readAt": "2026-12-22T12:49:04.606Z"
+      "readAt": "2026-12-23T12:27:52.420Z"
     },
     "dirk": {
       "ok": true,
@@ -26,15 +26,15 @@
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 20672,
-          "priceSignals": 147,
+          "chars": 20679,
+          "priceSignals": 148,
           "schemaDeals": 93,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nza\n26 december\nAanbiedingen tot en met zaterdag\nAanbiedingen t/m za\nAanb"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-22T12:49:04.606Z"
+      "readAt": "2026-12-23T12:27:52.420Z"
     },
     "vomar": {
       "ok": true,
@@ -55,18 +55,18 @@
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-22T12:49:04.606Z"
+      "readAt": "2026-12-23T12:27:52.420Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 0,
+    "matches": 1,
     "meals": 0,
-    "newMatches": 0
+    "newMatches": 1
   },
   "saved": true,
-  "notified": false,
-  "model": "gemini-flash-lite-latest",
+  "notified": true,
+  "model": "gemini-3.5-flash-lite",
   "unreadStores": [],
-  "seconds": 155
+  "seconds": 119
 }
