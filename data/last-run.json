@@ -1,76 +1,72 @@
 {
-  "ranAt": "2026-12-26T11:47:04.241Z",
+  "ranAt": "2026-12-27T11:53:32.752Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 231,
+      "count": 235,
       "tried": [
         {
           "url": "ah-app",
-          "apiCalls": 70,
+          "apiCalls": 71,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 20746,
-          "deals": 233,
+          "apiProducts": 20932,
+          "deals": 238,
           "status": 200
         }
       ],
       "partial": true,
       "source": "AH app",
-      "readAt": "2026-12-26T11:47:04.241Z"
+      "readAt": "2026-12-27T11:53:32.752Z"
     },
     "dirk": {
       "ok": true,
-      "count": 255,
+      "count": 191,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 20715,
-          "priceSignals": 152,
-          "schemaDeals": 93,
-          "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nza\n26 december\nAanbiedingen tot en met zaterdag\nAanbiedingen t/m za\nAanb"
+          "chars": 16920,
+          "priceSignals": 156,
+          "schemaDeals": 62,
+          "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nvr\n1 januari\nAanbiedingen tot en met vrijdag\nAanbiedingen t/m vr\nAanbied"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-26T11:47:04.241Z"
+      "readAt": "2026-12-27T11:53:32.752Z"
     },
     "vomar": {
       "ok": true,
-      "count": 357,
+      "count": 156,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
-          "status": 200,
-          "folder": "online-weekfolder-week-52",
-          "pages": 51,
-          "images": 51,
-          "chars": 27087
-        },
-        {
-          "url": "publitas:folder-volgende-week",
           "status": 200,
           "folder": "online-weekfolder-week-53",
           "pages": 43,
           "images": 43,
           "chars": 27208
+        },
+        {
+          "url": "publitas:folder-volgende-week",
+          "status": 404
         }
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-26T11:47:04.241Z"
+      "readAt": "2026-12-27T11:53:32.752Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 0,
+    "matches": 12,
     "meals": 0,
-    "newMatches": 0
+    "newMatches": 12
   },
   "saved": true,
-  "notified": false,
+  "notified": true,
   "model": "gemini-flash-lite-latest",
   "unreadStores": [],
-  "seconds": 81
+  "seconds": 47
 }
