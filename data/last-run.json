@@ -1,44 +1,44 @@
 {
-  "ranAt": "2026-12-27T11:53:32.752Z",
+  "ranAt": "2026-12-28T14:31:17.344Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 235,
+      "count": 143,
       "tried": [
         {
           "url": "ah-app",
-          "apiCalls": 71,
+          "apiCalls": 70,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 20932,
-          "deals": 238,
+          "apiProducts": 18396,
+          "deals": 143,
           "status": 200
         }
       ],
       "partial": true,
       "source": "AH app",
-      "readAt": "2026-12-27T11:53:32.752Z"
+      "readAt": "2026-12-28T14:31:17.344Z"
     },
     "dirk": {
       "ok": true,
-      "count": 191,
+      "count": 192,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 16920,
-          "priceSignals": 156,
+          "chars": 17112,
+          "priceSignals": 160,
           "schemaDeals": 62,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nvr\n1 januari\nAanbiedingen tot en met vrijdag\nAanbiedingen t/m vr\nAanbied"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-27T11:53:32.752Z"
+      "readAt": "2026-12-28T14:31:17.344Z"
     },
     "vomar": {
       "ok": true,
-      "count": 156,
+      "count": 159,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
@@ -55,18 +55,18 @@
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-27T11:53:32.752Z"
+      "readAt": "2026-12-28T14:31:17.344Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 12,
-    "meals": 0,
-    "newMatches": 12
+    "matches": 5,
+    "meals": 3,
+    "newMatches": 1
   },
   "saved": true,
   "notified": true,
   "model": "gemini-flash-lite-latest",
   "unreadStores": [],
-  "seconds": 47
+  "seconds": 102
 }
