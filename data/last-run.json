@@ -1,23 +1,23 @@
 {
-  "ranAt": "2026-12-30T12:56:47.706Z",
+  "ranAt": "2026-12-31T13:15:22.433Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 144,
+      "count": 146,
       "tried": [
         {
           "url": "ah-app",
           "apiCalls": 70,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 18393,
-          "deals": 144,
+          "apiProducts": 18465,
+          "deals": 146,
           "status": 200
         }
       ],
       "partial": true,
       "source": "AH app",
-      "readAt": "2026-12-30T12:56:47.706Z"
+      "readAt": "2026-12-31T13:15:22.433Z"
     },
     "dirk": {
       "ok": true,
@@ -26,27 +26,27 @@
         {
           "url": "https://www.dirk.nl/aanbiedingen",
           "status": 200,
-          "chars": 16823,
-          "priceSignals": 158,
+          "chars": 16835,
+          "priceSignals": 160,
           "schemaDeals": 62,
           "peek": "Dirk\nFolder\nAanbiedingen\nKanskoopjes\nWinkels\nProducten\nEerst even naar Dirk\nMeer\nBoodschappen\nProducten\nEigen merken\nInspiratie\n1 de Beste\nPrijzenkast\nKerst\nOver Dirk\nLekker Doen\nDuurzaamheid\nStatiegeldactie\nDe app van Dirk\nRecepten\nSoeprecepten\nActualiteiten\nPersberichten\nMeer Dirk\nDirk cadeaukaart\nWerken bij\nKlantenservice\nDitjes en Datjes\nDirck3\nSelecteer favoriete Dirk\n0\n0\nIk zoek...\nAanbiedingen\nAanbiedingen\ntot en met\nvr\n1 januari\nAanbiedingen tot en met vrijdag\nAanbiedingen t/m vr\nAanbied"
         }
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-30T12:56:47.706Z"
+      "readAt": "2026-12-31T13:15:22.433Z"
     },
     "vomar": {
       "ok": true,
-      "count": 157,
+      "count": 178,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
           "status": 200,
-          "folder": "online-weekfolder-week-53",
+          "folder": "online-weekendfolder-week-53",
           "pages": 43,
           "images": 43,
-          "chars": 27208
+          "chars": 27262
         },
         {
           "url": "publitas:folder-volgende-week",
@@ -55,18 +55,18 @@
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-30T12:56:47.706Z"
+      "readAt": "2026-12-31T13:15:22.433Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 7,
-    "meals": 0,
-    "newMatches": 1
+    "matches": 6,
+    "meals": 3,
+    "newMatches": 2
   },
   "saved": true,
   "notified": true,
   "model": "gemini-flash-lite-latest",
   "unreadStores": [],
-  "seconds": 66
+  "seconds": 48
 }
