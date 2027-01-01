@@ -1,27 +1,27 @@
 {
-  "ranAt": "2026-12-31T13:15:22.433Z",
+  "ranAt": "2027-01-01T13:46:56.932Z",
   "stores": {
     "ah": {
       "ok": true,
-      "count": 146,
+      "count": 223,
       "tried": [
         {
           "url": "ah-app",
-          "apiCalls": 70,
+          "apiCalls": 71,
           "apiFailed": 0,
           "tokenStatus": 200,
-          "apiProducts": 18465,
-          "deals": 146,
+          "apiProducts": 21007,
+          "deals": 225,
           "status": 200
         }
       ],
       "partial": true,
       "source": "AH app",
-      "readAt": "2026-12-31T13:15:22.433Z"
+      "readAt": "2027-01-01T13:46:56.932Z"
     },
     "dirk": {
       "ok": true,
-      "count": 189,
+      "count": 188,
       "tried": [
         {
           "url": "https://www.dirk.nl/aanbiedingen",
@@ -34,11 +34,11 @@
       ],
       "partial": false,
       "source": "www.dirk.nl",
-      "readAt": "2026-12-31T13:15:22.433Z"
+      "readAt": "2027-01-01T13:46:56.932Z"
     },
     "vomar": {
       "ok": true,
-      "count": 178,
+      "count": 159,
       "tried": [
         {
           "url": "publitas:folder-deze-week",
@@ -55,12 +55,12 @@
       ],
       "partial": false,
       "source": "online folder",
-      "readAt": "2026-12-31T13:15:22.433Z"
+      "readAt": "2027-01-01T13:46:56.932Z"
     }
   },
   "matching": {
     "ok": true,
-    "matches": 6,
+    "matches": 5,
     "meals": 3,
     "newMatches": 2
   },
@@ -68,5 +68,5 @@
   "notified": true,
   "model": "gemini-flash-lite-latest",
   "unreadStores": [],
-  "seconds": 48
+  "seconds": 64
 }
